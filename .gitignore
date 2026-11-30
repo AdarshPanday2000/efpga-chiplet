@@ -11,3 +11,7 @@ runs/
 *.bin
 .vscode/
 *.swp
+
+*.vvp
+tag.hex
+fabric/demo
