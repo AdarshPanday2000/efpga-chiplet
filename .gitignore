@@ -1,0 +1,13 @@
+.venv/
+venv/
+__pycache__/
+*.vcd
+*.fst
+*.log
+build/
+runs/
+*.o
+*.elf
+*.bin
+.vscode/
+*.swp
