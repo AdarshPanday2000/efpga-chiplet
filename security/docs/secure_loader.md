@@ -170,3 +170,29 @@ ALL TESTS PASSED
 ## Credits
 
 The eFPGA fabric and reference design come from the open-source FABulous project. SipHash was designed by Jean-Philippe Aumasson and Daniel J. Bernstein.
+
+## Replay protection (version check)
+
+### Input format
+The loader receives words in this order:
+
+    [version] [0] [4096 bitstream words] [tag high] [tag low]
+
+The tag is a SipHash-2-4 MAC over the first 4098 words (version, zero word and bitstream), so the version number cannot be changed without invalidating the tag.
+
+### Order of checks
+1. Tag check: the received tag is compared with the locally computed one. A mismatch ends in `reject_tag`.
+2. Version check: the version must be newer than the last accepted one. Otherwise the result is `reject_replay`.
+3. Only if both pass are the bitstream words released to the fabric, and then `done` goes high.
+
+No word reaches the fabric before both checks pass.
+
+### New ports
+| Port | Direction | Meaning |
+|------|-----------|---------|
+| `por_n` | input | Power-on reset. Only this clears the stored version. `resetn` does not. |
+| `reject_tag` | output | The tag did not match. |
+| `reject_replay` | output | The tag matched, but the version was the same or older. |
+
+### Verification
+Tests in `tb/secure_loader_tb.v`: altered version, flipped payload bit, flipped tag bit, authentic v1, replay of v1, authentic v2 upgrade, and older v1 after v2. Results: `security/results/secure_loader_sim.txt`. Waveform: `security/results/replay_waveform.png`.
