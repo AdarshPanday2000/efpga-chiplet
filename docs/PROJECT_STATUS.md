@@ -3,8 +3,10 @@
 ## Project
 Modular e-FPGA Chiplet for a Secure RISC-V SoC
 
-## Current Workstream
-RISC-V SoC
+## Current Workstreams
+- RISC-V SoC
+- Modular eFPGA Fabric
+- Chiplet Interface
 
 ## Environment
 - OS: Ubuntu / WSL

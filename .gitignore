@@ -25,3 +25,6 @@ fabric/demo/
 /soc/results/soc_memory_tb
 /soc/results/efpga_control_regs_tb
 *.gtkw
+
+# Keep fabric verification logs
+!fabric/results/*.log
