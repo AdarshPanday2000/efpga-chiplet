@@ -49,6 +49,29 @@ under `fabric/physical_design/`.
 Mapped synthesis results are not equivalent to placement, routing,
 clock-tree synthesis, or signoff timing results.
 
+### 2.5 SoC-to-Fabric End-to-End Integration
+
+The `efpga_chiplet_top_tb` testbench was compiled and simulated
+successfully using Icarus Verilog.
+
+Verified path:
+
+`riscv_soc_top` → `soc_fabric_adapter` → `multi_tile_fabric`
+
+Results:
+- Configuration transaction completed successfully.
+- Tile 10 received configuration word `24'h345678`.
+- Tiles 00, 01, and 11 remained unconfigured.
+- RISC-V CPU did not enter trap state.
+- End-to-end checks: 3 passed, 0 failed.
+
+Evidence:
+- `integration/efpga_chiplet_top_simulation.log`
+- `integration/efpga_chiplet_top.vcd`
+
+This verifies the SoC-to-fabric configuration path. It does not
+verify the separate authenticated secure-loader-to-fabric path.
+
 ## 3. Interface Integration Analysis
 
 The current SoC exposes:
@@ -61,46 +84,53 @@ The current SoC exposes:
 The secure loader expects:
 - `in_strobe`
 - `in_data[31:0]`
-- An authenticated stream containing 4098 payload words
-  and 2 tag words.
+- An authenticated stream containing 4096 payload words
+  and 2 tag words (4098 words total).
 - Version-check acceptance/replay handshake.
 
 The interface FIFO and register slice use valid/ready handshakes.
-The current SoC interface does not expose an equivalent ready signal.
+The SoC-to-fabric path has a separate `soc_fabric_adapter` and has
+passed its end-to-end simulation.
 
-Therefore, a protocol adapter and a defined bitstream transfer
-sequence are required before connecting these modules.
+The authenticated secure-loader path is not yet connected to this
+SoC configuration path. Its transfer protocol and handshake still
+need to be defined.
 
-The configurable tile accepts a 24-bit configuration word,
-while the secure loader provides 32-bit words. A defined
-word-to-tile mapping is still required.
+The configurable tile accepts a 24-bit configuration word, while
+the secure loader provides 32-bit words. The mapping for the
+authenticated bitstream path remains to be defined.
 
-## 4. Current Integration Blockers
+## 4. Remaining Secure-Loader Integration Work
 
-1. The `eFPGA_top` module and generated FABulous RTL are not present
-   in the inspected main branch.
-2. The complete fabric configuration format and mapping are not defined.
-3. SoC configuration transfer and secure-loader stream protocols
-   need an adapter and agreed handshake semantics.
-4. Full-system integration simulation is pending.
+1. The generated FABulous fabric dependencies required by the
+   authenticated secure-loader integration test are not currently
+   available in the inspected workspace.
+2. The authenticated bitstream format and its mapping to 24-bit
+   tile configuration words still need to be confirmed.
+3. The SoC-to-secure-loader transfer protocol and handshake
+   semantics still need to be defined.
+4. The separate authenticated secure-loader-to-fabric integration
+   test remains pending. The SoC-to-fabric integration test has passed.
 
 ## 5. Next Milestones
 
-1. Obtain the generated fabric RTL and `eFPGA_top` definition.
+1. Obtain or generate the FABulous dependencies needed by the
+   authenticated secure-loader integration test.
 2. Confirm the authenticated bitstream format with the team.
-3. Define the SoC-to-secure-loader protocol adapter.
+3. Define the SoC-to-secure-loader protocol and handshake.
 4. Define the 32-bit stream to 24-bit tile configuration mapping.
-5. Build an integration-level testbench.
-6. Run full-system regression.
+5. Build and run the authenticated secure-loader integration testbench.
+6. Run the available system-level regression.
 7. Extend synthesis, timing, and physical-design analysis where tools
    and design dependencies are available.
 
 ## 6. Verification Scope and Limitations
 
-PASS results in this report refer only to the individual simulations
-listed above. They do not imply that the complete SoC, security,
-chiplet interface, and FPGA fabric have been integrated or verified
-together.
+PASS results in this report apply only to the specific tests listed.
+The SoC-to-fabric path through `soc_fabric_adapter` and the 2x2 fabric
+has passed its end-to-end simulation. This does not establish that the
+separate authenticated secure-loader, version-check, chiplet transport,
+SoC, and fabric path has been integrated and verified together.
 
 The chiplet-interface branch was inspected and its simulations were
 run using temporary copies. It has not been merged into this branch.
