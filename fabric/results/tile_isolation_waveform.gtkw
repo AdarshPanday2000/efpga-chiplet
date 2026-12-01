@@ -1,0 +1,14 @@
+[*] GTKWave Analyzer save file
+[dumpfile] "tile_isolation_waveform.vcd"
+[timestart] 0
+[size] 1600 900
+[pos] -1 -1
+@28
+tile_isolation_tb.clk
+tile_isolation_tb.rst
+tile_isolation_tb.cfg_we
+tile_isolation_tb.cfg_tile[1:0]
+@24
+tile_isolation_tb.cfg_data[23:0]
+@28
+tile_isolation_tb.dut.u_tile10.cfg_mem[23:0]

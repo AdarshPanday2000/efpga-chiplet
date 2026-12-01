@@ -1,0 +1,20 @@
+VCD info: dumpfile fabric/results/lut4_waveform.vcd opened for output.
+==================================
+ 4-INPUT PROGRAMMABLE LUT TEST
+==================================
+
+Testing AND function
+
+Testing OR function
+
+Testing XOR function
+
+Testing NAND function
+
+==================================
+TOTAL TESTS : 64
+PASSED      : 64
+FAILED      : 0
+==================================
+RESULT: ALL TESTS PASSED
+fabric/tb/lut4_tb.v:96: $finish called at 640000 (1ps)

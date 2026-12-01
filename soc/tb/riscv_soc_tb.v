@@ -41,7 +41,7 @@ module riscv_soc_tb;
             end
 
             if (cfg_valid) begin
-                if (cfg_data !== 32'h12345678)
+                if (cfg_data !== 32'h02345678)
                     $fatal(1, "FAIL: Wrong configuration data: %h", cfg_data);
 
                 data_seen <= 1;

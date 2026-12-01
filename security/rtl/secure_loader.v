@@ -23,12 +23,15 @@ module secure_loader #(
     output wire        done,
     output wire        reject,
     output wire        reject_tag,
-    output wire        reject_replay
+    output wire        reject_replay,
+    output wire [2:0]  status
 );
     localparam integer NBLK = WORDS / 2;
     localparam [7:0]   LENBYTE = (WORDS * 4) % 256;
     localparam [63:0]  LENB = {LENBYTE, 56'd0};
     localparam [63:0]  K0 = KEY[63:0], K1 = KEY[127:64];
+
+    localparam [2:0] ST_IDLE=0, ST_BUSY=1, ST_OK=2, ST_TAGFAIL=3, ST_REPLAY=4;
 
     localparam [3:0] S_RX=0, S_TAG=1, S_LOAD=2, S_R1=3, S_R2=4, S_FIN=5, S_F=6,
                      S_CMP=7, S_VW1=8, S_VW2=9, S_REL=10, S_DONE=11,
@@ -45,8 +48,12 @@ module secure_loader #(
     assign reject_tag    = (state == S_REJT);
     assign reject_replay = (state == S_REJR);
     assign reject        = reject_tag | reject_replay;
-    assign busy          = !(state == S_RX || state == S_DONE || state == S_REJT || state == S_REJR);
+    assign busy          = (status == ST_BUSY);
     assign vc_version    = mem[0];
+    assign status        = done          ? ST_OK     :
+                           reject_tag    ? ST_TAGFAIL :
+                           reject_replay ? ST_REPLAY  :
+                           (state == S_RX && idx == 0) ? ST_IDLE : ST_BUSY;
 
     function [31:0] bswap(input [31:0] w);
         bswap = {w[7:0], w[15:8], w[23:16], w[31:24]};

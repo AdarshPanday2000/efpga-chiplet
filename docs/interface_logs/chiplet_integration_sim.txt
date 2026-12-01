@@ -1,0 +1,8 @@
+PASS: tampered payload -> error, nothing to fabric
+PASS: authentic v1 accepted, 4096 words to fabric
+PASS: configured fabric matches reference design
+PASS: replay of v1 rejected
+PASS: authentic v2 (upgrade) accepted
+PASS: configured fabric matches reference design
+PASS: chiplet_integration, adapter + real secure_loader + fabric
+tb/chiplet_integration_tb.v:117: $finish called at 825310000 (1ps)

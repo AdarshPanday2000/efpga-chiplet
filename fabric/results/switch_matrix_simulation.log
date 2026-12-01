@@ -1,0 +1,8 @@
+==============================
+SWITCH MATRIX TEST SUMMARY
+TOTAL  : 4096
+PASSED : 4096
+FAILED : 0
+==============================
+RESULT: ALL TESTS PASSED
+fabric/tb/switch_matrix_tb.v:66: $finish called at 4096000 (1ps)

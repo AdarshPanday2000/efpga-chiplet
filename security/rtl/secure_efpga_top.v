@@ -17,6 +17,7 @@ module secure_efpga_top #(
     output wire        reject,
     output wire        reject_tag,
     output wire        reject_replay,
+    output wire [2:0]  status,
     output wire        cfg_strobe_dbg
 );
     wire [31:0] cfg_data, vc_version;
@@ -30,7 +31,8 @@ module secure_efpga_top #(
         .vc_check(vc_check), .vc_version(vc_version),
         .vc_accept(vc_accept), .vc_replay(vc_replay),
         .busy(busy), .done(done), .reject(reject),
-        .reject_tag(reject_tag), .reject_replay(reject_replay)
+        .reject_tag(reject_tag), .reject_replay(reject_replay),
+        .status(status)
     );
 
     version_check vcheck (

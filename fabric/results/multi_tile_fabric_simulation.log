@@ -1,0 +1,22 @@
+VCD info: dumpfile fabric/results/multi_tile_fabric_waveform.vcd opened for output.
+CONFIGURING FOUR TILES
+
+CONFIGURATION MEMORY VERIFICATION
+T00 cfg_mem = e4aaaa
+T01 cfg_mem = e45555
+T10 cfg_mem = e4aaaa
+T11 cfg_mem = e46666
+T00 CONFIG PASS
+T01 CONFIG PASS
+T10 CONFIG PASS
+T11 CONFIG PASS
+All four tiles configured.
+TEST: 4096 EXTERNAL INPUT COMBINATIONS
+------------------------------------
+MULTI TILE FABRIC TEST SUMMARY
+TOTAL  : 4096
+PASSED : 4096
+FAILED : 0
+------------------------------------
+RESULT: ALL TESTS PASSED
+fabric/tb/multi_tile_fabric_tb.v:156: $finish called at 41061000 (1ps)

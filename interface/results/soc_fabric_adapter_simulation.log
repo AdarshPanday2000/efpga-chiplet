@@ -1,0 +1,12 @@
+VCD info: dumpfile interface/results/soc_fabric_adapter.vcd opened for output.
+PASS: Tile 0 configuration accepted
+PASS: Tile 1 configuration accepted
+PASS: Tile 2 configuration accepted
+PASS: Tile 3 configuration accepted
+PASS: Reserved-bit validation
+PASS: Data without start rejected
+------------------------------------
+ADAPTER TESTS PASSED: 6
+ADAPTER TESTS FAILED: 0
+------------------------------------
+interface/tb/soc_fabric_adapter_tb.v:151: $finish called at 210000 (1ps)

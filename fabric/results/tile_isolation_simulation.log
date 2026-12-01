@@ -1,0 +1,10 @@
+VCD info: dumpfile fabric/results/tile_isolation_waveform.vcd opened for output.
+TILE CONFIGURATION ISOLATION TEST
+--------------------------------
+ISOLATION TEST SUMMARY
+TOTAL  : 16
+PASSED : 16
+FAILED : 0
+--------------------------------
+RESULT: ALL ISOLATION TESTS PASSED
+fabric/tb/tile_isolation_tb.v:118: $finish called at 101000 (1ps)
