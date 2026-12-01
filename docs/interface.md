@@ -66,3 +66,29 @@ Sim log: `docs/interface_logs/vr_slice_sim.txt`
 ## 6. Open Items
 - Testbenches do not check data stability under backpressure, nor reset in the middle of traffic.
 - Clock period of 10 ns in the testbenches is for simulation only, not a timing target.
+
+## 7. chiplet_adapter
+RTL: `interface/chiplet_adapter.v`. Testbench: `tb/chiplet_adapter_tb.v` (with `tb/sec_mock.v`). Sim log: `docs/interface_logs/chiplet_adapter_sim.txt`.
+Connects `efpga_control_regs` (SoC) to `secure_efpga_top` (security + eFPGA). The loader drives the fabric configuration port inside `secure_efpga_top`, so the adapter has no fabric-side signals.
+
+| Signal | Dir | Width | Connects to |
+|--------|-----|-------|-------------|
+| clk, resetn | in | 1 | SoC `clk`, `resetn` (active-low, also to `secure_efpga_top.resetn`) |
+| cfg_start | in | 1 | `efpga_control_regs.cfg_start` (1-cycle pulse) |
+| cfg_valid | in | 1 | `efpga_control_regs.cfg_valid` (1-cycle pulse per data write) |
+| cfg_data | in | 32 | `efpga_control_regs.cfg_data` |
+| cfg_done | out | 1 | `efpga_control_regs.cfg_done` (sticky) |
+| cfg_error | out | 1 | `efpga_control_regs.cfg_error` (sticky) |
+| in_strobe | out | 1 | `secure_efpga_top.in_strobe` |
+| in_data | out | 32 | `secure_efpga_top.in_data` |
+| sec_busy, sec_done, sec_reject, sec_reject_tag, sec_reject_replay | in | 1 | `secure_efpga_top` status outputs |
+
+`por_n` of `secure_efpga_top` is not driven by the adapter (power-on reset, wired at top level).
+
+Behaviour:
+- SoC words go into a `sync_fifo` (depth 8) and are passed to the loader only while `sec_busy` = 0.
+- `cfg_done` is set by `sec_done`. `cfg_error` is set by any reject flag or by FIFO overflow. Both are sticky and cleared by `cfg_start` or reset.
+- The SoC side has no ready signal. Firmware must write `cfg_start`, then the data words, then poll the status register. If more than 8 words are written while the loader is busy, `cfg_error` is set and the extra words are lost.
+- Latency: 1 cycle from SoC write to `in_strobe` when the loader is not busy.
+
+Verification: PASS against a behavioural loader model (`tb/sec_mock.v`): normal packet, words queued while busy, overflow, reject, reset. Not yet tested with the real `secure_loader`.
