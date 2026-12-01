@@ -116,6 +116,44 @@ No generic `$_...` cells or unmapped-cell markers were found.
 
 The mapped netlist contains SKY130 HDLL standard-cell instances.
 
+### 5.5 Constrained ABC timing estimates
+
+Additional technology-mapping runs were performed using ABC input-driver
+and output-load constraints:
+
+- Input driver: `sky130_fd_sc_hdll__buf_1`
+- Output load: 10 (ABC constraint setting)
+- Wire-load model: none
+
+| Design / path | Start point | End point | ABC delay |
+|---|---|---|---:|
+| Standalone LUT4 data path | `in[2]` | `out` | 899.28 ps |
+| LUT4 Tile LUT data path | `in[2]` | `out` | 869.87 ps |
+| LUT4 Tile configuration/control path | `cfg_we` | Internal mux output | 642.32 ps |
+
+Constrained mapping area results:
+
+| Design | Mapped cells / gates | Liberty-based area |
+|---|---:|---:|
+| Standalone LUT4 ABC mapping | 18 gates | 183.9264 µm² |
+| LUT4 Tile complete hierarchy | 71 cells | 933.3952 µm² |
+
+The LUT4 Tile control-path result ends at an internal mux signal.
+It is not a complete register-to-output timing measurement. The ABC
+delay values are pre-layout mapping estimates under the stated
+constraints. They are not static timing analysis (STA), routed timing,
+or signoff timing results.
+
+The constrained mapping runs select a different cell implementation
+from the original unconstrained mapping. Therefore, their area values
+are reported separately and do not replace the original baseline.
+
+Reproducibility files:
+- `results/lut4_sky130_constrained_timing.log`
+- `results/lut4_sky130_timing.constr`
+- `results/lut4_tile_sky130_constrained_timing.log`
+- `results/lut4_tile_sky130_timing.constr`
+
 ## 6. Results interpretation
 
 The mapped cell area is calculated from the standard-cell area
@@ -149,7 +187,7 @@ Therefore, this work does not claim:
 - Static timing analysis (STA).
 - Power characterization.
 
-No physical power or timing values are claimed.
+No physical power values, post-layout timing values, or signoff STA results are claimed. The ABC estimates in Section 5.5 are pre-layout technology-mapping estimates only.
 
 ## 8. Tools and environment
 
@@ -169,6 +207,7 @@ The `results/` directory contains:
 - Generic synthesis netlists and logs.
 - SKY130 mapped netlists and logs.
 - SKY130 Liberty import check log.
+- Constrained ABC timing logs and their driver/load constraint files.
 
 Important files:
 
