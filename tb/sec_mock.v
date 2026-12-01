@@ -1,6 +1,7 @@
 `timescale 1ns/1ps
-// Stand-in for secure_efpga_top: takes PKT words, then is busy for BUSY_CYC
-// cycles, then pulses done (or reject_replay if fail=1) for 1 cycle.
+// Stand-in for secure_loader: accepts PKT words with no backpressure, then is
+// busy for BUSY_CYC cycles (strobes ignored), then holds done (or
+// reject_replay if fail=1) as a level until resetn. Reset is synchronous.
 module sec_mock #(parameter PKT = 16, parameter BUSY_CYC = 10) (
   input  wire clk, input wire resetn,
   input  wire in_strobe, input wire [31:0] in_data, input wire fail,
@@ -13,7 +14,7 @@ module sec_mock #(parameter PKT = 16, parameter BUSY_CYC = 10) (
   assign reject_replay = (st == REJ);
   assign reject_tag    = 1'b0;
   assign reject        = reject_tag | reject_replay;
-  always @(posedge clk or negedge resetn) begin
+  always @(posedge clk) begin
     if (!resetn) begin st <= RX; cnt <= 0; bc <= 0; end
     else case (st)
       RX:   if (in_strobe) begin
@@ -24,7 +25,7 @@ module sec_mock #(parameter PKT = 16, parameter BUSY_CYC = 10) (
               bc <= bc + 1;
               if (bc == BUSY_CYC-1) st <= fail ? REJ : DONE;
             end
-      default: st <= RX;
+      default: ;
     endcase
   end
 endmodule

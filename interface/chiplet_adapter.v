@@ -1,20 +1,21 @@
 `timescale 1ns/1ps
-// Protocol adapter: SoC control registers (efpga_control_regs) -> secure loader.
-// SoC words are buffered in a sync_fifo and handed to the loader only while it
-// is not busy. done/reject are latched so 1-cycle pulses are not missed.
-// FIFO overflow is reported through cfg_error (the SoC side has no ready).
+// Protocol adapter: SoC control registers (efpga_control_regs) -> secure_loader.
+// secure_loader takes every in_strobe in its first PKT_WORDS words after reset
+// (no backpressure) and ignores strobes afterwards, so the adapter counts words.
+// done/reject are levels held by the loader until resetn. FIFO overflow and
+// extra words (beyond PKT_WORDS) are latched into cfg_error until resetn.
+// cfg_start and sec_busy are unused: a new packet needs a loader reset.
 module chiplet_adapter #(
-  parameter DEPTH_LOG2 = 3
+  parameter DEPTH_LOG2 = 3,
+  parameter PKT_WORDS  = 4100   // secure_loader WORDS (4098) + 2 tag words
 ) (
   input  wire        clk,
   input  wire        resetn,
-  // SoC side
   input  wire        cfg_start,
   input  wire        cfg_valid,
   input  wire [31:0] cfg_data,
   output wire        cfg_done,
   output wire        cfg_error,
-  // security side (secure_efpga_top)
   output wire        in_strobe,
   output wire [31:0] in_data,
   input  wire        sec_busy,
@@ -25,31 +26,32 @@ module chiplet_adapter #(
 );
   wire wr_ready, rd_valid;
   wire [DEPTH_LOG2:0] level;
-  wire rd_ready = !sec_busy;
+  reg  [15:0] sent;
+  reg         err_q;
+
+  wire can_send = (sent < PKT_WORDS);
 
   sync_fifo #(.W(32), .DEPTH_LOG2(DEPTH_LOG2)) u_fifo (
     .clk(clk), .rst_n(resetn),
     .wr_valid(cfg_valid), .wr_ready(wr_ready), .wr_data(cfg_data),
-    .rd_valid(rd_valid), .rd_ready(rd_ready), .rd_data(in_data),
+    .rd_valid(rd_valid), .rd_ready(1'b1), .rd_data(in_data),
     .level(level));
 
-  assign in_strobe = rd_valid && rd_ready;
+  assign in_strobe = rd_valid && can_send;
 
-  wire any_reject = sec_reject | sec_reject_tag | sec_reject_replay;
-  wire overflow   = cfg_valid && !wr_ready;
+  wire extra    = rd_valid && !can_send;
+  wire overflow = cfg_valid && !wr_ready;
 
-  reg done_q, err_q;
   always @(posedge clk or negedge resetn) begin
     if (!resetn) begin
-      done_q <= 1'b0;
-      err_q  <= 1'b0;
+      sent  <= 16'd0;
+      err_q <= 1'b0;
     end else begin
-      if (cfg_start) begin done_q <= 1'b0; err_q <= 1'b0; end
-      if (sec_done)                 done_q <= 1'b1;
-      if (any_reject || overflow)   err_q  <= 1'b1;
+      if (in_strobe)          sent  <= sent + 1'b1;
+      if (extra || overflow)  err_q <= 1'b1;
     end
   end
 
-  assign cfg_done  = done_q;
-  assign cfg_error = err_q;
+  assign cfg_done  = sec_done;
+  assign cfg_error = err_q | sec_reject | sec_reject_tag | sec_reject_replay;
 endmodule
