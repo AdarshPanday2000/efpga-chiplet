@@ -67,6 +67,37 @@ module multi_tile_fabric_tb;
         configure_tile(2'b10, 16'hAAAA); // T10: A[0]
         configure_tile(2'b11, 16'h6666); // T11: A[0] XOR A[1]
 
+
+        // Verify that each tile received its own configuration.
+        $display("");
+        $display("CONFIGURATION MEMORY VERIFICATION");
+
+        $display("T00 cfg_mem = %h", dut.u_tile00.cfg_mem);
+        $display("T01 cfg_mem = %h", dut.u_tile01.cfg_mem);
+        $display("T10 cfg_mem = %h", dut.u_tile10.cfg_mem);
+        $display("T11 cfg_mem = %h", dut.u_tile11.cfg_mem);
+
+        if (dut.u_tile00.cfg_mem === 24'hE4AAAA)
+            $display("T00 CONFIG PASS");
+        else
+            $fatal(1, "T00 CONFIG FAIL");
+
+        if (dut.u_tile01.cfg_mem === 24'hE45555)
+            $display("T01 CONFIG PASS");
+        else
+            $fatal(1, "T01 CONFIG FAIL");
+
+        if (dut.u_tile10.cfg_mem === 24'hE4AAAA)
+            $display("T10 CONFIG PASS");
+        else
+            $fatal(1, "T10 CONFIG FAIL");
+
+        if (dut.u_tile11.cfg_mem === 24'hE46666)
+            $display("T11 CONFIG PASS");
+        else
+            $fatal(1, "T11 CONFIG FAIL");
+
+
         $display("All four tiles configured.");
 
         // Exhaustive external input verification.

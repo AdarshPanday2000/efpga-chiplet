@@ -27,3 +27,37 @@ fabric/demo
 
 # Keep fabric verification logs
 !fabric/results/*.log
+
+# Fabric and chiplet compiled simulation executables
+/fabric_test
+/fabric/results/multi_tile_fabric_test
+/fabric/results/tile_isolation_test
+/interface/results/efpga_chiplet_top_sim
+/interface/results/soc_fabric_adapter_sim
+
+# Keep chiplet interface verification logs
+!interface/results/*.log
+
+# Temporary backups and Python cache
+*.bak
+*.pyc
+__pycache__/
+
+# Generated simulation artifacts
+*.vvp
+*.vcd
+*.fst
+
+# Compiled simulation executables
+fabric_test
+fabric/results/*_test
+fabric/results/*_test.vvp
+interface/results/*_sim
+soc/results/*_sim
+soc/results/*_tb
+
+# Preserve selected visual verification evidence
+!fabric/results/*.png
+!fabric/results/*.gtkw
+!interface/results/*.png
+!interface/results/*.gtkw

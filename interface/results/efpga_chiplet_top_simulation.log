@@ -1,0 +1,14 @@
+VCD info: dumpfile interface/results/efpga_chiplet_top.vcd opened for output.
+==========================================
+ RISC-V SOC TO eFPGA CHIPLET TEST
+==========================================
+PASS: Configuration transaction completed
+PASS: Tile 10 configured with 24'h345678
+PASS: Other three tiles remain unconfigured
+PASS: RISC-V CPU did not enter trap
+------------------------------------------
+END-TO-END TESTS PASSED: 3
+END-TO-END TESTS FAILED: 0
+RESULT: CHIPLET INTEGRATION PASSED
+------------------------------------------
+interface/tb/efpga_chiplet_top_tb.v:83: $finish called at 306000 (1ps)
