@@ -1,35 +1,53 @@
 # Chiplet Interface
 
 ## 1. Overview
-TODO: ek-do line mein batao ye interface kya jodta hai (eFPGA <-> chiplet).
+Do valid/ready streaming blocks, both with 32-bit data and an active-low reset `rst_n`:
+a synchronous FIFO (`sync_fifo`) and a one-stage valid/ready register slice (`vr_slice`).
+RTL: `interface/sync_fifo.v`, `interface/vr_slice.v`. Testbenches: `tb/sync_fifo_tb.v`, `tb/vr_slice_tb.v`.
 
-## 2. Sync FIFO
-| Signal | Dir | Width | Description |
-|--------|-----|-------|-------------|
-| clk    | in  | 1     | TODO |
-| rst_n  | in  | 1     | TODO |
-| wr_en  | in  | 1     | TODO |
-| din    | in  | TODO  | TODO |
-| rd_en  | in  | 1     | TODO |
-| dout   | out | TODO  | TODO |
-| full   | out | 1     | TODO |
-| empty  | out | 1     | TODO |
+## 2. Handshake rule (both blocks)
+A transfer happens on a rising `clk` edge when `valid` and `ready` are both high.
+Data is ordered and must not be lost or duplicated.
 
-Depth: TODO
+## 3. sync_fifo
+Parameters: `W` = 32 (data width), `DEPTH_LOG2` = 3 (depth = 2^3 = 8 entries).
+
+| Signal   | Dir | Width | Description |
+|----------|-----|-------|-------------|
+| clk      | in  | 1     | Clock |
+| rst_n    | in  | 1     | Active-low reset, FIFO empty after reset |
+| wr_valid | in  | 1     | Write side has data |
+| wr_ready | out | 1     | FIFO can accept data |
+| wr_data  | in  | W     | Write data |
+| rd_valid | out | 1     | FIFO has data |
+| rd_ready | in  | 1     | Reader accepts data |
+| rd_data  | out | W     | Read data |
+| level    | out | 4     | Number of entries stored (0 to 8) |
+
+Verification: random stalls on both sides, 291 transfers, order preserved, `level` never above 8,
+`rd_valid` = 0 and `level` = 0 after reset. Result: PASS.
 Waveform: `docs/interface_logs/sync_fifo_wave_full.png`
 Sim log: `docs/interface_logs/sync_fifo_sim.txt`
 
-## 3. Valid/Ready (VR) Slice
-| Signal | Dir | Width | Description |
-|--------|-----|-------|-------------|
-| valid  | TODO | 1    | TODO |
-| ready  | TODO | 1    | TODO |
-| data   | TODO | TODO | TODO |
+## 4. vr_slice
+Parameter: `W` = 32.
 
+| Signal    | Dir | Width | Description |
+|-----------|-----|-------|-------------|
+| clk       | in  | 1     | Clock |
+| rst_n     | in  | 1     | Active-low reset |
+| in_valid  | in  | 1     | Upstream has data |
+| in_ready  | out | 1     | Slice can accept data |
+| in_data   | in  | W     | Input data |
+| out_valid | out | 1     | Slice has data |
+| out_ready | in  | 1     | Downstream accepts data |
+| out_data  | out | W     | Output data |
+
+Verification: random stalls on both sides, 231 transfers, in order, no loss. Result: PASS.
 Sim log: `docs/interface_logs/vr_slice_sim.txt`
 
-## 4. Timing / Handshake Rules
-TODO
-
 ## 5. Open Items
-TODO
+- Confirm from RTL whether reset is synchronous or asynchronous.
+- Confirm `vr_slice` latency (cycles) and whether it sustains full throughput.
+- Confirm data/valid stay stable while `valid` = 1 and `ready` = 0 (testbenches do not check this).
+- Testbenches use a 10 ns clock (simulation only, not a timing target).
