@@ -3,7 +3,7 @@
 
 module chiplet_adapter #(
     parameter integer DEPTH_LOG2 = 3,
-    parameter integer PKT_WORDS  = 4100
+    parameter integer PKT_WORDS  = 8
 ) (
     input  wire        clk,
     input  wire        resetn,

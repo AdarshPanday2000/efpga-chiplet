@@ -9,6 +9,7 @@ module riscv_soc_top #(
 
     input wire cfg_done,
     input wire cfg_error,
+    input wire cfg_ready,
 
     output wire cfg_start,
     output wire [31:0] cfg_data,
@@ -55,11 +56,12 @@ module riscv_soc_top #(
 
     // eFPGA control register interface
     wire [31:0] cfg_rdata;
+    wire cfg_data_write = cfg_sel && (mem_addr[3:2] == 2'b01) && (|mem_wstrb);
 
     efpga_control_regs control_regs (
         .clk(clk),
         .resetn(resetn),
-        .sel(mem_valid && cfg_sel),
+        .sel(mem_valid && cfg_sel && (!cfg_data_write || cfg_ready)),
         .addr(mem_addr),
         .wstrb(mem_wstrb),
         .wdata(mem_wdata),
@@ -78,9 +80,11 @@ module riscv_soc_top #(
         32'b0;
 
     // Unmapped addresses return zero for this initial prototype
+
     assign mem_ready =
         !mem_valid ? 1'b0 :
         ram_sel ? ram_ready :
+        cfg_data_write ? cfg_ready :
         1'b1;
 
     // PicoRV32 processor
