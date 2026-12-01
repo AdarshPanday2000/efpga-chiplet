@@ -38,6 +38,22 @@ Waveform files:
 
 Waveforms can be inspected using GTKWave.
 
+### Functional simulation waveforms
+
+**LUT4 exhaustive functional test**
+
+![LUT4 functional verification waveform](../../docs/member5/images/lut4_functional_waveform.png)
+
+*Input combinations and configuration data are compared against the
+expected output and DUT output during the 64 functional checks.*
+
+**LUT4 Tile configuration and functional test**
+
+![LUT4 Tile configuration waveform](../../docs/member5/images/lut4_tile_waveform.png)
+
+*The waveform shows clock, reset, configuration write enable,
+configuration data, LUT input, and LUT output.*
+
 ## 4. Generic synthesis
 
 Generic synthesis was performed using Yosys 0.52.
@@ -88,6 +104,13 @@ The final mapped hierarchy contains:
 
 The complete hierarchy total includes the LUT4 child module and
 the LUT4 Tile top module, with the child-module instance counted once.
+
+**SKY130 mapped-area comparison**
+
+![SKY130 mapped area comparison](images/sky130_mapped_area.png)
+
+*Unconstrained Liberty-based mapped cell-area totals for the standalone
+LUT4 and complete LUT4 Tile hierarchy.*
 
 The 16 configuration-memory flip-flops were mapped to:
 
@@ -143,6 +166,13 @@ It is not a complete register-to-output timing measurement. The ABC
 delay values are pre-layout mapping estimates under the stated
 constraints. They are not static timing analysis (STA), routed timing,
 or signoff timing results.
+
+**ABC estimated path-delay comparison**
+
+![ABC estimated combinational path delays](images/abc_estimated_timing.png)
+
+*Pre-layout ABC delay estimates. The configuration/control path ends
+at an internal mux output and is not a full register-to-register STA result.*
 
 The constrained mapping runs select a different cell implementation
 from the original unconstrained mapping. Therefore, their area values

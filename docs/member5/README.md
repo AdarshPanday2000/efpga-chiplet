@@ -49,6 +49,15 @@ under `fabric/physical_design/`.
 Mapped synthesis results are not equivalent to placement, routing,
 clock-tree synthesis, or signoff timing results.
 
+**SKY130 mapped-area and ABC timing graphs**
+
+![SKY130 mapped area comparison](../../fabric/physical_design/images/sky130_mapped_area.png)
+
+![ABC estimated combinational path delays](../../fabric/physical_design/images/abc_estimated_timing.png)
+
+*Area values are synthesis-level mapped estimates. ABC delays are
+pre-layout estimates, not routed or signoff timing.*
+
 ### 2.5 SoC-to-Fabric End-to-End Integration
 
 The `efpga_chiplet_top_tb` testbench was compiled and simulated
@@ -68,6 +77,13 @@ Results:
 Evidence:
 - `integration/efpga_chiplet_top_simulation.log`
 - `integration/efpga_chiplet_top.vcd`
+
+**SoC-to-Fabric integration waveform**
+
+![SoC-to-Fabric configuration transaction waveform](images/soc_fabric_integration_waveform.png)
+
+*The waveform shows the configuration request, adapter/fabric write,
+target tile configuration, completion, error status, and CPU trap signal.*
 
 This verifies the SoC-to-fabric configuration path. It does not
 verify the separate authenticated secure-loader-to-fabric path.
