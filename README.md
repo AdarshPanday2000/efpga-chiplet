@@ -1,6 +1,6 @@
 # Modular eFPGA Chiplet for a Secure RISC-V SoC
 
-## M.Tech VLSI Design Project
+## FPGA Design Project
 
 This project focuses on the design and integration of a modular
 eFPGA chiplet controlled by a RISC-V-based System-on-Chip (SoC),
