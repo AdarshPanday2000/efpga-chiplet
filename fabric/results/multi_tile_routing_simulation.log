@@ -1,0 +1,11 @@
+VCD info: dumpfile fabric/results/multi_tile_routing_waveform.vcd opened for output.
+====================================
+PROGRAMMABLE ROUTING VERIFICATION
+====================================
+------------------------------------
+TOTAL  : 256
+PASSED : 256
+FAILED : 0
+------------------------------------
+RESULT: ALL ROUTING TESTS PASSED
+fabric/tb/multi_tile_routing_tb.v:114: $finish called at 2901000 (1ps)

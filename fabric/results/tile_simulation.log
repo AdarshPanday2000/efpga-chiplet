@@ -1,0 +1,6 @@
+VCD info: dumpfile fabric/results/lut4_tile_waveform.vcd opened for output.
+TILE TESTS: 64
+PASSED: 64
+FAILED: 0
+RESULT: ALL TILE TESTS PASSED
+fabric/tb/lut4_tile_tb.v:92: $finish called at 730000 (1ps)

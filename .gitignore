@@ -24,3 +24,6 @@ fabric/demo
 /soc/results/riscv_soc_sim
 /soc/results/soc_memory_tb
 /soc/results/efpga_control_regs_tb
+
+# Keep fabric verification logs
+!fabric/results/*.log

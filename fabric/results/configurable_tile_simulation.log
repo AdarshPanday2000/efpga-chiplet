@@ -1,0 +1,11 @@
+VCD info: dumpfile fabric/results/configurable_tile_waveform.vcd opened for output.
+TEST 1: SWITCH MATRIX ROUTING
+TEST 2: LUT BOOLEAN FUNCTIONS
+----------------------------------
+CONFIGURABLE TILE TEST SUMMARY
+TOTAL  : 4160
+PASSED : 4160
+FAILED : 0
+----------------------------------
+RESULT: ALL TESTS PASSED
+fabric/tb/configurable_tile_tb.v:150: $finish called at 8420000 (1ps)
