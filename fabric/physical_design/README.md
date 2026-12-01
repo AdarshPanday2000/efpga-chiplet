@@ -63,7 +63,7 @@ Technology mapping used the SKY130A PDK and the following Liberty file:
 
 Library corner:
 - Process: Typical (TT)
-- Temperature: 0.25 °C
+- Temperature: 25 °C
 - Supply voltage: 1.8 V
 - Library variant: SKY130 HDLL
 
@@ -198,7 +198,7 @@ No physical power values, post-layout timing values, or signoff STA results are 
 | Yosys | 0.52 |
 | PDK | SKY130A |
 | Standard-cell library | SKY130 HDLL |
-| Liberty corner | TT, 0.25 °C, 1.8 V |
+| Liberty corner | TT, 25 °C, 1.8 V |
 
 ## 9. Reproducibility files
 
