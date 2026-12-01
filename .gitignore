@@ -24,3 +24,4 @@ fabric/demo/
 /soc/results/riscv_soc_sim
 /soc/results/soc_memory_tb
 /soc/results/efpga_control_regs_tb
+*.gtkw
