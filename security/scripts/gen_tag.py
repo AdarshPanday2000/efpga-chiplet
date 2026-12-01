@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+"""SipHash-2-4 tag over [version][0][bitstream bytes].
+  python3 gen_tag.py selftest
+  python3 gen_tag.py <bitstream.hex> <tag.hex> <version> [WORDS=4098]"""
 import sys
 M = (1 << 64) - 1
 KEY = 0x0f0e0d0c0b0a09080706050403020100
@@ -28,9 +31,10 @@ if sys.argv[1] == 'selftest':
     t = siphash24(KEY, bytes(range(15)))
     print(hex(t)); assert t == 0xa129ca6149be45e5, 'siphash broken'; print('selftest OK')
 else:
-    words = int(sys.argv[3]) if len(sys.argv) > 3 else 4096
-    data = bytes(int(l, 16) for l in open(sys.argv[1]).read().split())[:words * 4]
-    assert len(data) == words * 4, f'need {words*4} bytes, got {len(data)}'
-    t = siphash24(KEY, data)
-    open(sys.argv[2], 'w').write(f'{t >> 32:08x}\n{t & 0xffffffff:08x}\n')
-    print(f'tag = {t:016x}  -> {sys.argv[2]}')
+    hexf, out, ver = sys.argv[1], sys.argv[2], int(sys.argv[3])
+    words = int(sys.argv[4]) if len(sys.argv) > 4 else 4098
+    body = bytes(int(l, 16) for l in open(hexf).read().split())[:(words - 2) * 4]
+    assert len(body) == (words - 2) * 4, f'need {(words-2)*4} bytes, got {len(body)}'
+    t = siphash24(KEY, ver.to_bytes(4, 'big') + bytes(4) + body)
+    open(out, 'w').write(f'{t >> 32:08x}\n{t & 0xffffffff:08x}\n')
+    print(f'version {ver}: tag = {t:016x} -> {out}')
