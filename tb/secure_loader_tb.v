@@ -7,12 +7,13 @@ module secure_loader_tb;
     reg [27:0] O_top = 0;
     wire [27:0] I_top, T_top, I_gold, oeb_gold, T_gold;
     wire busy, done, reject, reject_tag, reject_replay, cfg_strobe_dbg;
+    wire [2:0] status;
 
     secure_efpga_top #(.WORDS(WORDS)) dut (
         .CLK(CLK), .resetn(resetn), .por_n(por_n), .in_strobe(in_strobe), .in_data(in_data),
         .I_top(I_top), .T_top(T_top), .O_top(O_top),
         .busy(busy), .done(done), .reject(reject),
-        .reject_tag(reject_tag), .reject_replay(reject_replay), .cfg_strobe_dbg(cfg_strobe_dbg));
+        .reject_tag(reject_tag), .reject_replay(reject_replay), .status(status), .cfg_strobe_dbg(cfg_strobe_dbg));
 
     sequential_16bit_en gold (.clk(CLK), .io_out(I_gold), .io_oeb(oeb_gold), .io_in(O_top));
     assign T_gold = ~oeb_gold;
@@ -39,12 +40,14 @@ module secure_loader_tb;
         begin
             resetn = 0; repeat (5) @(posedge CLK); resetn = 1; repeat (5) @(posedge CLK);
             strobes = 0;
+            if (status !== 3'd0) begin $display("FAIL: status not IDLE after reset (%0d)", status); errors = errors + 1; end
             t0 = (tagsel == 1) ? tag1[0] : tag2[0];
             t1 = (tagsel == 1) ? tag1[1] : tag2[1];
             if (kind == 2) t1[0] = ~t1[0];
             w = (kind == 3) ? 32'd3 : ver;
             send_word(w);
             send_word(32'd0);
+            if (status !== 3'd1) begin $display("FAIL: status not BUSY while receiving (%0d)", status); errors = errors + 1; end
             for (i = 0; i < NDATA; i = i + 1) begin
                 w = {bitstream[4*i], bitstream[4*i+1], bitstream[4*i+2], bitstream[4*i+3]};
                 if (kind == 1 && i == 10) w[3] = ~w[3];
@@ -60,7 +63,8 @@ module secure_loader_tb;
 
     task expect_result(input [8*48-1:0] name, input e_done, input e_rt, input e_rr, input integer e_str);
         begin
-            if (done === e_done && reject_tag === e_rt && reject_replay === e_rr && strobes == e_str)
+            if (done === e_done && reject_tag === e_rt && reject_replay === e_rr && strobes == e_str &&
+                status === (e_done ? 3'd2 : e_rt ? 3'd3 : 3'd4))
                 $display("PASS: %0s", name);
             else begin
                 $display("FAIL: %0s (done=%b reject_tag=%b reject_replay=%b strobes=%0d)",
