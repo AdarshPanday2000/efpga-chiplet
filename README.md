@@ -2,404 +2,248 @@
 
 ## FPGA Design Project
 
-This project focuses on the design and integration of a modular
-eFPGA chiplet controlled by a RISC-V-based System-on-Chip (SoC),
-with a dedicated chiplet communication interface and a security
-subsystem.
+This project focuses on the design and integration of a modular eFPGA chiplet controlled by a RISC-V-based System-on-Chip (SoC), with a dedicated chiplet communication interface and a security subsystem.
 
-The project is divided into five technical workstreams, with
-individual module ownership and shared system-level integration.
+The project work is divided into five technical workstreams.
 
 ---
 
-# 1. Overall System Architecture
+# Member 1 — RISC-V SoC and Firmware
 
-The proposed system consists of the following subsystems:
+## Tasks and Responsibilities
 
-1. RISC-V SoC and firmware
-2. Chiplet interface and protocol adapter
-3. Security subsystem
-4. Modular eFPGA fabric
-5. System integration, verification and physical design
+1. **RISC-V Processor Integration**
+   - Integrate the PicoRV32 RISC-V processor into the SoC.
+   - Configure processor interfaces and required signals.
+   - Establish communication between the processor and SoC components.
 
-### Overall Configuration Data Flow
+2. **Memory Subsystem**
+   - Design and integrate instruction and data memory.
+   - Implement memory read and write operations.
+   - Define the memory address map.
 
-    RISC-V Processor
-           |
-           v
-    SoC Bus and Address Decoder
-           |
-           v
-    Memory-Mapped Control Registers
-           |
-           v
-    Chiplet Interface / FIFO Adapter
-           |
-           v
-    Security Subsystem
-           |
-           v
-    eFPGA Configuration Interface
-           |
-           v
-    Modular eFPGA Fabric
+3. **SoC Bus and Address Decoder**
+   - Design the SoC bus interface.
+   - Implement address decoding for memory and memory-mapped peripherals.
+   - Handle read and write transactions.
 
-The final architecture and signal-level connections will be
-updated after all subsystem interfaces are finalized.
+4. **Memory-Mapped Control and Status Registers**
+   - Design control, data and status registers for eFPGA configuration.
+   - Implement configuration start and data-valid control signals.
+   - Provide processor access to configuration registers.
 
----
+5. **Firmware Development**
+   - Develop firmware programs to test the RISC-V SoC.
+   - Generate instruction memory files.
+   - Write programs to access and control eFPGA configuration registers.
 
-# 2. Five-Member Team Work Distribution
+6. **CPU-Side Chiplet Interface Integration**
+   - Connect the RISC-V SoC to the chiplet interface.
+   - Support transfer of configuration commands and data.
+   - Coordinate with interface and security subsystem members.
 
-## MEMBER 1 — AMAN BHATI
-### RISC-V SoC Design and Firmware Development
+7. **Verification and Simulation**
+   - Develop Verilog testbenches for the RISC-V SoC.
+   - Verify instruction fetching, memory access and register operations.
+   - Run simulations using Icarus Verilog.
+   - Analyze waveforms using GTKWave.
+   - Record test results and debugging observations.
 
-**Primary responsibility:** Design and development of the RISC-V
-host subsystem that controls and communicates with the eFPGA chiplet.
+## Deliverables
 
-**Modules and implementation tasks:**
-
-1. PicoRV32 processor core integration.
-2. RISC-V SoC top-level RTL.
-3. Instruction and data memory implementation.
-4. SoC memory interface and bus logic.
-5. Address decoder and memory map.
-6. Memory-mapped control and status registers.
-7. eFPGA configuration control from the CPU side.
-8. Firmware and machine-code program development.
-9. CPU-side interface with the chiplet protocol adapter.
-10. CPU reset, memory handshake and trap handling.
-
-**Verification responsibilities:**
-
-- CPU instruction execution.
-- Instruction fetch and memory access.
-- RAM read and write operations.
-- Byte-enable verification.
-- Control and status register read/write.
-- Configuration data transfer.
-- Invalid address and reset testing.
-- CPU-side integration testbench.
-- GTKWave waveform analysis.
-
-**Expected deliverables:**
-
-- RISC-V SoC RTL source files.
-- Firmware and program files.
-- Memory map documentation.
-- SoC block diagram.
-- Module-level testbenches.
-- Simulation logs and VCD waveforms.
-- Thesis chapter: RISC-V SoC Architecture and Implementation.
+- RISC-V SoC top-level RTL.
+- PicoRV32 processor integration.
+- Instruction and data memory modules.
+- SoC bus and address decoder.
+- eFPGA control and status register module.
+- Firmware source files and memory initialization files.
+- Verilog testbenches.
+- Simulation logs and verification results.
+- VCD waveform files and GTKWave screenshots.
+- RISC-V SoC architecture and implementation documentation.
 
 ---
 
-## MEMBER 2 — SECURITY SUBSYSTEM DESIGN
+# Member 2 — Security Subsystem
 
-**Primary responsibility:** Design and verification of the complete
-security subsystem used to protect eFPGA configuration.
+## Tasks and Responsibilities
 
-**Modules and implementation tasks:**
+1. **Secure Configuration Loader**
+   - Design and implement the secure configuration loader.
+   - Receive configuration data from the SoC-side interface.
+   - Buffer configuration data before releasing it to the eFPGA fabric.
 
-1. Secure bitstream loader.
-2. Bitstream authentication mechanism.
-3. Integrity verification mechanism.
-4. Security controller and control logic.
-5. Key handling and security configuration, as applicable.
-6. Security status and error reporting.
-7. Additional security mechanisms assigned to this workstream.
-8. Interface definition for communication with the chiplet adapter.
-9. Secure configuration release and rejection control.
+2. **Configuration Authentication and Integrity**
+   - Implement authentication and integrity verification of the configuration bitstream.
+   - Integrate the selected cryptographic authentication mechanism.
+   - Compare the received authentication tag with the locally calculated tag.
 
-**Verification responsibilities:**
+3. **Security Controller**
+   - Control the configuration authentication process.
+   - Generate authentication success and failure status signals.
+   - Prevent unauthenticated configuration data from reaching the fabric.
 
-- Valid configuration acceptance.
-- Invalid authentication rejection.
-- Payload tampering detection.
-- Authentication tag tampering detection.
-- Configuration blocking on security failure.
-- Reset and error-state verification.
-- Security module testbenches.
-- Waveform and simulation analysis.
+4. **Key and Status Management**
+   - Implement key handling required by the authentication mechanism.
+   - Maintain security status and error indications.
+   - Coordinate security control signals with the chiplet interface.
 
-**Expected deliverables:**
+5. **Security Verification**
+   - Develop testbenches for the secure loader.
+   - Verify successful authentication and rejection of invalid data.
+   - Test modified, corrupted and incorrect authentication tags.
+   - Record security verification results.
 
-- Complete security RTL modules.
-- Security subsystem block diagram.
-- Security interface specification.
-- Individual module testbenches.
-- Positive and negative test scenarios.
+## Deliverables
+
+- Secure loader RTL.
+- Authentication and integrity verification modules.
+- Security controller and status logic.
+- Key handling implementation.
+- Security testbenches.
+- Positive and negative authentication test results.
 - Simulation logs and waveform screenshots.
-- Security limitations and threat analysis.
-- Thesis chapter: Security Architecture and Implementation.
+- Security subsystem architecture and implementation documentation.
 
 ---
 
-## MEMBER 3 — MODULAR eFPGA FABRIC DESIGN
+# Member 3 — Modular eFPGA Fabric Design
 
-**Primary responsibility:** Development of the configurable FPGA fabric
-and its configuration architecture.
+## Tasks and Responsibilities
 
-**Modules and implementation tasks:**
+1. **FABulous Framework Setup**
+   - Set up and configure the FABulous eFPGA framework.
+   - Organize the fabric design project and required configuration files.
 
-1. FABulous framework setup and project organization.
-2. eFPGA fabric architecture.
-3. Configurable Logic Blocks (CLBs).
-4. Programmable routing and interconnect resources.
-5. Configuration memory elements.
-6. Configuration shift/control mechanism.
-7. Fabric top-level wrapper.
-8. Configuration interface with the security subsystem.
-9. Fabric resource and architecture analysis.
+2. **eFPGA Fabric Architecture**
+   - Study and define the modular eFPGA fabric architecture.
+   - Identify configurable logic blocks and routing resources.
+   - Understand the fabric configuration mechanism.
 
-**Verification responsibilities:**
+3. **Configurable Logic Blocks**
+   - Generate or integrate configurable logic blocks using FABulous.
+   - Understand LUT-based logic implementation.
+   - Verify basic configurable logic functionality.
 
-- Fabric RTL compilation.
-- Configuration loading tests.
-- Logic functionality tests.
-- Routing and interconnect verification.
-- Configuration memory verification.
-- Fabric-level testbenches.
-- Simulation and build result analysis.
+4. **Routing and Interconnect**
+   - Work on programmable routing resources.
+   - Integrate connections between configurable logic blocks.
+   - Verify signal connectivity within the fabric.
 
-**Expected deliverables:**
+5. **Configuration Interface**
+   - Identify fabric configuration input and control requirements.
+   - Define configuration data, clock, reset and control signals.
+   - Coordinate the interface with the security and chiplet interface members.
 
-- FABulous project files.
-- Fabric RTL and generated source files.
-- Fabric block diagram.
-- Configuration architecture documentation.
+6. **Fabric Verification**
+   - Develop testbenches for fabric functionality.
+   - Verify basic logic operations and configuration behavior.
+   - Record simulation results and observations.
+
+## Deliverables
+
+- FABulous project setup and configuration files.
+- Generated eFPGA fabric RTL.
+- Configurable logic block implementation.
+- Routing and interconnect implementation.
+- Fabric wrapper and configuration interface.
 - Fabric testbenches.
-- Simulation and build evidence.
-- Resource information where available.
-- Thesis chapter: Modular eFPGA Fabric Architecture.
+- Simulation logs and waveform screenshots.
+- eFPGA fabric architecture and implementation documentation.
 
 ---
 
-## MEMBER 4 — CHIPLET INTERFACE AND PROTOCOL ADAPTER
+# Member 4 — Chiplet Interface and Protocol Adapter
 
-**Primary responsibility:** Design of the communication path between
-the RISC-V SoC, security subsystem and eFPGA fabric.
+## Tasks and Responsibilities
 
-**Modules and implementation tasks:**
+1. **SoC-to-Chiplet Communication**
+   - Design the communication interface between the RISC-V SoC and eFPGA chiplet.
+   - Define request and response signals.
+   - Establish the data transfer protocol.
 
-1. SoC-to-chiplet interface architecture.
-2. Request and response protocol.
-3. Configuration data transfer interface.
-4. FIFO and buffering architecture.
-5. Valid-ready handshake implementation.
-6. Control and status signal transfer.
-7. Interface adapter between SoC and security subsystem.
-8. Interface adaptation between security subsystem and fabric.
-9. Clock and reset handling.
-10. Busy, done and error response handling.
+2. **Protocol Adapter**
+   - Implement the protocol adapter between the SoC and chiplet subsystems.
+   - Handle control, configuration data and status transfers.
+   - Ensure compatibility between subsystem interfaces.
 
-**Verification responsibilities:**
+3. **Handshake Mechanism**
+   - Implement valid-ready handshake signals.
+   - Handle transfer acceptance and completion.
+   - Manage backpressure and data flow control.
 
-- FIFO read/write verification.
-- Data ordering and integrity checks.
-- Valid-ready handshake verification.
-- Backpressure testing.
-- Reset behavior.
-- Data loss and overflow testing.
-- Interface protocol testbench.
-- Simulation waveform analysis.
+4. **FIFO and Buffering**
+   - Implement buffering or FIFO logic where required.
+   - Handle data transfer between subsystems operating with different timing requirements.
+   - Prevent data loss during transfers.
 
-**Expected deliverables:**
+5. **Subsystem Connectivity**
+   - Connect the SoC-side interface with the security subsystem.
+   - Connect the security subsystem output with the eFPGA fabric configuration interface.
+   - Coordinate signal definitions with all relevant members.
+
+6. **Interface Verification**
+   - Develop testbenches for request, response and data transfer.
+   - Verify handshake behavior and buffering.
+   - Test reset, invalid transactions and boundary conditions.
+   - Record simulation results.
+
+## Deliverables
 
 - Chiplet interface RTL.
-- FIFO and protocol adapter RTL.
-- Interface block diagram.
-- Signal and protocol specification.
-- Timing diagrams.
+- Protocol adapter RTL.
+- Request-response and handshake logic.
+- FIFO or buffering modules, where required.
+- Interface signal and protocol documentation.
 - Interface testbenches.
-- Simulation logs and waveforms.
-- Thesis chapter: Chiplet Interface Architecture.
+- Simulation logs and waveform screenshots.
+- Chiplet interface architecture and implementation documentation.
 
 ---
 
-## MEMBER 5 — SYSTEM INTEGRATION, VERIFICATION AND PHYSICAL DESIGN
+# Member 5 — System Integration, Verification and Physical Design
 
-**Primary responsibility:** Integration of all subsystem modules
-and verification of the complete project.
+## Tasks and Responsibilities
 
-**Modules and implementation tasks:**
+1. **Top-Level System Integration**
+   - Integrate the RISC-V SoC, chiplet interface, security subsystem and eFPGA fabric.
+   - Develop the complete system top-level module.
+   - Resolve subsystem connectivity and compatibility issues.
 
-1. Overall system integration planning.
-2. Top-level system architecture and integration RTL.
-3. Integration of RISC-V SoC, interface, security and fabric.
-4. Subsystem port and signal compatibility checks.
-5. Full-system testbench development.
-6. Functional regression test development.
-7. Yosys synthesis flow.
-8. Logic resource and area estimation.
-9. Timing analysis and critical path investigation.
-10. OpenLane flow preparation and execution where supported.
-11. Physical design result analysis.
-12. Consolidation of final project documentation and thesis report.
+2. **Interface and Signal Validation**
+   - Verify module ports, signal widths and control connections.
+   - Check clock and reset connectivity.
+   - Validate data flow across subsystem boundaries.
 
-**Verification responsibilities:**
+3. **System-Level Verification**
+   - Develop complete system-level testbenches.
+   - Verify configuration data flow from the RISC-V SoC to the eFPGA fabric.
+   - Verify successful and unsuccessful security authentication cases.
+   - Run integrated simulations and regression tests.
 
-- Complete system compilation.
-- Subsystem integration testing.
-- End-to-end configuration flow.
-- Valid configuration scenario.
-- Invalid configuration/security rejection scenario.
-- Reset and error handling.
-- Regression testing.
-- Synthesis and timing report analysis.
+4. **Synthesis and Resource Analysis**
+   - Perform RTL synthesis using Yosys.
+   - Analyze logic utilization and hardware resource requirements.
+   - Collect cell counts and area estimates where supported.
 
-**Expected deliverables:**
+5. **Timing and Physical Design Analysis**
+   - Perform timing analysis using available synthesis and physical design tools.
+   - Explore the OpenLane flow where the design and supported technology permit.
+   - Record timing, area and implementation limitations.
 
-- Top-level integration RTL.
-- Integration testbenches.
-- System-level block diagrams.
-- Regression logs and simulation waveforms.
-- Yosys synthesis results.
-- Area and timing reports.
-- OpenLane configuration and results where applicable.
-- Final thesis compilation and formatting.
+6. **Final System Evaluation**
+   - Consolidate subsystem verification results.
+   - Identify integration issues and design limitations.
+   - Prepare system-level architecture and evaluation documentation.
 
----
+## Deliverables
 
-# 3. Shared Responsibilities of All Members
-
-Every member is responsible for:
-
-1. Writing and maintaining their assigned RTL.
-2. Understanding the complete operation of their modules.
-3. Preparing module-level block diagrams.
-4. Documenting all input and output signals.
-5. Developing appropriate testbenches.
-6. Running compilation and simulation.
-7. Saving important waveform screenshots.
-8. Maintaining simulation logs and test results.
-9. Documenting design limitations.
-10. Contributing technical content to the final thesis.
-
-Each member must provide verified technical evidence for their
-assigned subsystem.
-
-Member 5 coordinates final report compilation, but every member
-must prepare their own technical documentation and results.
-
----
-
-# 4. Repository Structure
-
-| Directory | Purpose |
-|---|---|
-| soc/ | RISC-V SoC RTL, memory, bus and control logic |
-| interface/ | Chiplet interface, FIFO and protocol adapters |
-| security/ | Secure loader and security RTL modules |
-| fabric/ | FABulous eFPGA fabric and configuration resources |
-| firmware/ | Firmware source and program images |
-| tb/ | Testbenches |
-| openlane/ | Physical design configuration |
-| scripts/ | Simulation and build scripts |
-| docs/architecture/ | Overall and subsystem architecture |
-| docs/modules/ | Module descriptions and interface documentation |
-| docs/verification/ | Test plans, logs and waveforms |
-| docs/assets/diagrams/ | Architecture and block diagram sources |
-| docs/assets/waveforms/ | Thesis-ready waveform screenshots |
-| docs/thesis/ | Final thesis material |
-
----
-
-# 5. Development and GitHub Contribution Rules
-
-1. Each member works on an independent feature branch.
-2. Direct commits to main are not allowed.
-3. Use descriptive commit messages.
-4. Every RTL module must have an appropriate testbench.
-5. Run compilation and simulation before submitting changes.
-6. Open a Pull Request for review before merging.
-7. At least one teammate should review each Pull Request.
-8. Do not commit temporary executables or unrelated build files.
-9. Update documentation whenever an interface or architecture changes.
-
-### Suggested Feature Branches
-
-- feature/riscv-soc
-- feature/security-subsystem
-- feature/efpga-fabric
-- feature/chiplet-interface
-- feature/system-integration
-
----
-
-# 6. Verification and Evidence Policy
-
-For each subsystem, preserve:
-
-- RTL source code.
-- Testbench source code.
-- Test-case descriptions.
-- Compilation and simulation commands.
-- Simulation pass/fail logs.
-- VCD waveform files.
-- GTKWave setup files.
-- PNG waveform screenshots.
-- Architecture diagrams.
-- Verification summary.
-- Known limitations.
-
-Compilation success, module-level simulation, subsystem integration
-and complete system verification must be reported separately.
-
----
-
-# 7. Current Project Status
-
-### RISC-V SoC
-
-Initial RTL prototype implemented and simulated:
-
-- PicoRV32 integration.
-- 4 KB unified RAM.
-- Initial eFPGA control and data registers.
-- Firmware instruction execution.
-- Control register write.
-- Data register write with value 0x12345678.
-- GTKWave observation of CPU transactions.
-
-### Pending Work
-
-- Complete RISC-V subsystem refinement.
-- Chiplet interface integration.
-- Complete security subsystem integration.
-- eFPGA fabric integration.
-- Full-system verification.
-- Synthesis and timing analysis.
-- Physical design evaluation.
-
-Only implemented and verified features will be reported as completed.
-
----
-
-# 8. Thesis Report Structure
-
-The final thesis will include:
-
-1. Introduction and Motivation
-2. Literature Review
-3. Problem Statement and Objectives
-4. Proposed System Architecture
-5. RISC-V SoC Design and Implementation
-6. Chiplet Interface Design
-7. Security Architecture and Implementation
-8. Modular eFPGA Fabric Design
-9. RTL Implementation and Verification
-10. System Integration and Simulation Results
-11. Synthesis and Physical Design Analysis
-12. Conclusion and Future Scope
-13. References
-14. Appendices
-
-Every member must contribute the technical content, diagrams,
-verification evidence and results for their assigned subsystem.
-
----
-
-# 9. Quick Start
-
-Refer to docs/SETUP.md for environment setup and simulation instructions.
+- Integrated system top-level RTL.
+- System-level testbenches.
+- Integration and regression test results.
+- Simulation logs and waveform screenshots.
+- Yosys synthesis reports.
+- Area and resource utilization reports.
+- Timing analysis reports.
+- OpenLane results, where supported.
+- System integration and evaluation documentation.
