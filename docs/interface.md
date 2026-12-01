@@ -93,10 +93,11 @@ Behaviour (based on `secure_loader.v`):
 - The SoC side has no ready signal. Firmware writes the 4100 words to the data register, then polls the status register. `cfg_start` is not used.
 - Latency: 1 cycle from SoC write to `in_strobe`.
 
-Verification: PASS against a behavioural loader model (`tb/sec_mock.v`) built from the `secure_loader.v` behaviour above: normal packet (slow and back-to-back writes), extra words blocked and flagged, reject, reset and a new packet after reset. Not yet tested with the real `secure_loader`.
+Verification: PASS against a behavioural loader model (`tb/sec_mock.v`) built from the `secure_loader.v` behaviour above: normal packet (slow and back-to-back writes), extra words blocked and flagged, reject, reset and a new packet after reset.
+
+Integration test (`tb/chiplet_integration_tb.v`, log `docs/interface_logs/chiplet_integration_sim.txt`): PASS with the real `secure_efpga_top` (`secure_loader`, `version_check`, FABulous fabric). One SoC word per clock, 4100 words per packet. Tampered payload gives `cfg_error` and nothing reaches the fabric, authentic v1 is accepted (4096 words to the fabric, output matches the reference design), replay of v1 is rejected, authentic v2 upgrade is accepted. It needs the FABulous demo build (`fabric/demo`, not tracked in git) and tags from `security/scripts/gen_tag.py`.
 
 Open items for this block:
-- A second bitstream needs a loader reset. In `secure_efpga_top` the same `resetn` also resets the fabric. Confirm with Members 2 and 5 how reload is done.
+- A second bitstream is loaded by a full `resetn` (as in `tb/secure_loader_tb.v`), which also resets the fabric. There is no loader-only reset.
 - `secure_loader` has a synchronous reset, `sync_fifo` and `vr_slice` have an asynchronous one.
 - `rd_ready` is tied high, so the FIFO level never exceeds 1 and overflow cannot happen with one clock. The FIFO only matters if SoC and loader run on different clocks, which would need an asynchronous FIFO. Confirm clocks with Member 5.
-- Integration test with the real `secure_loader` (4100-word packet with a valid tag) is still to be done.
