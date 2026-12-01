@@ -43,3 +43,23 @@ No physical area, timing or power characterization is claimed.
 This is a small LUT-based programmable logic prototype.
 It is not a complete FABulous-generated FPGA fabric.
 Programmable routing and full fabric integration remain future work.
+
+## Configurable Switch Matrix
+
+### Architecture
+- 4 input signals
+- 4 independently configurable output signals
+- 8 configuration bits
+- Each output selects one of four inputs
+- Four 4:1 multiplexers
+
+### Verification
+- Testbench: tb/switch_matrix_tb.v
+- Total test cases: 4096
+- Passed: 4096
+- Failed: 0
+
+### Synthesis
+- Tool: Yosys
+- Generic mux cells: 12
+- Synthesized netlist: results/switch_matrix_synth.v

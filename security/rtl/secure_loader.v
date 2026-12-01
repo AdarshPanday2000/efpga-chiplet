@@ -1,7 +1,10 @@
 `timescale 1ns / 1ps
 `default_nettype none
+// Input stream: [version][0][4096 bitstream words][tag hi][tag lo]
+// WORDS = words covered by the tag (version + zero + data = 4098).
+// Order of checks: tag first, then version (replay). Release only if both pass.
 module secure_loader #(
-    parameter integer WORDS = 4096,
+    parameter integer WORDS = 4098,   // must be even
     parameter [127:0] KEY   = 128'h0f0e0d0c0b0a09080706050403020100
 ) (
     input  wire        clk,
@@ -10,17 +13,26 @@ module secure_loader #(
     input  wire [31:0] in_data,
     output reg  [31:0] cfg_data,
     output reg         cfg_strobe,
+    // version_check interface
+    output reg         vc_check,
+    output wire [31:0] vc_version,
+    input  wire        vc_accept,
+    input  wire        vc_replay,
+    // status
     output wire        busy,
     output wire        done,
-    output wire        reject
+    output wire        reject,
+    output wire        reject_tag,
+    output wire        reject_replay
 );
     localparam integer NBLK = WORDS / 2;
     localparam [7:0]   LENBYTE = (WORDS * 4) % 256;
     localparam [63:0]  LENB = {LENBYTE, 56'd0};
     localparam [63:0]  K0 = KEY[63:0], K1 = KEY[127:64];
 
-    localparam [3:0] S_RX=0, S_TAG=1, S_LOAD=2, S_R1=3, S_R2=4, S_FIN=5,
-                     S_F=6, S_CMP=7, S_REL=8, S_DONE=9, S_REJ=10;
+    localparam [3:0] S_RX=0, S_TAG=1, S_LOAD=2, S_R1=3, S_R2=4, S_FIN=5, S_F=6,
+                     S_CMP=7, S_VW1=8, S_VW2=9, S_REL=10, S_DONE=11,
+                     S_REJT=12, S_REJR=13;
 
     reg [3:0]  state;
     reg [31:0] mem [0:WORDS-1];
@@ -29,9 +41,12 @@ module secure_loader #(
     reg [63:0] v0, v1, v2, v3, tag;
     reg [255:0] tmp;
 
-    assign done   = (state == S_DONE);
-    assign reject = (state == S_REJ);
-    assign busy   = !(state == S_RX || state == S_DONE || state == S_REJ);
+    assign done          = (state == S_DONE);
+    assign reject_tag    = (state == S_REJT);
+    assign reject_replay = (state == S_REJR);
+    assign reject        = reject_tag | reject_replay;
+    assign busy          = !(state == S_RX || state == S_DONE || state == S_REJT || state == S_REJR);
+    assign vc_version    = mem[0];
 
     function [31:0] bswap(input [31:0] w);
         bswap = {w[7:0], w[15:8], w[23:16], w[31:24]};
@@ -55,6 +70,7 @@ module secure_loader #(
     always @(posedge clk) begin
         if (!resetn) begin
             state <= S_RX; idx <= 0; cnt <= 0; cfg_strobe <= 1'b0; cfg_data <= 32'b0;
+            vc_check <= 1'b0;
             v0 <= 0; v1 <= 0; v2 <= 0; v3 <= 0; tag <= 0;
         end else begin
             cfg_strobe <= 1'b0;
@@ -91,8 +107,13 @@ module secure_loader #(
                     if (cnt == 3) state <= S_CMP;
                 end
                 S_CMP: begin
-                    if ((v0 ^ v1 ^ v2 ^ v3) == tag) begin idx <= 0; cnt <= 0; state <= S_REL; end
-                    else state <= S_REJ;
+                    if ((v0 ^ v1 ^ v2 ^ v3) == tag) begin vc_check <= 1'b1; state <= S_VW1; end
+                    else state <= S_REJT;
+                end
+                S_VW1: begin vc_check <= 1'b0; state <= S_VW2; end
+                S_VW2: begin
+                    if (vc_accept) begin idx <= 2; cnt <= 0; state <= S_REL; end  // skip version + zero word
+                    else state <= S_REJR;                                          // replay (or no answer): fail closed
                 end
                 S_REL: begin
                     case (cnt)

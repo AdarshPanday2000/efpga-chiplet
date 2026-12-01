@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="460" viewBox="0 0 900 460" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#111">
+<rect width="900" height="460" fill="#fff"/>
+<rect x="130" y="35" width="640" height="400" rx="10" fill="none" stroke="#555" stroke-dasharray="6 4"/>
+<text x="450" y="25" text-anchor="middle" font-weight="bold" font-size="16">version_check</text>
+<polyline points="40,90 300,90" fill="none" stroke="#111" stroke-width="1.6"/>
+<polyline points="200,90 200,320 300,320" fill="none" stroke="#111" stroke-width="1.6"/>
+<polyline points="420,335 450,335 450,230 270,230 270,145 300,145" fill="none" stroke="#111" stroke-width="1.6"/>
+<polyline points="420,120 520,120" fill="none" stroke="#111" stroke-width="1.6"/>
+<polyline points="475,120 475,295 510,295" fill="none" stroke="#111" stroke-width="1.6"/>
+<polyline points="40,200 490,200 490,150 520,150" fill="none" stroke="#111" stroke-width="1.6"/>
+<polyline points="490,200 490,265 520,265" fill="none" stroke="#111" stroke-width="1.6"/>
+<polyline points="590,135 640,135" fill="none" stroke="#111" stroke-width="1.6"/>
+<polyline points="590,280 640,280" fill="none" stroke="#111" stroke-width="1.6"/>
+<polyline points="710,135 860,135" fill="none" stroke="#111" stroke-width="1.6"/>
+<polyline points="710,280 860,280" fill="none" stroke="#111" stroke-width="1.6"/>
+<polyline points="615,135 615,400 360,400 360,370" fill="none" stroke="#111" stroke-width="1.6"/>
+<polyline points="40,380 135,380" fill="none" stroke="#111" stroke-width="1.6"/>
+<polyline points="40,410 135,410" fill="none" stroke="#111" stroke-width="1.6"/>
+<circle cx="200" cy="90" r="3.5"/>
+<circle cx="475" cy="120" r="3.5"/>
+<circle cx="490" cy="200" r="3.5"/>
+<circle cx="615" cy="135" r="3.5"/>
+<rect x="300" y="70" width="120" height="100" rx="4" fill="#e8f0fe" stroke="#111" stroke-width="1.6"/>
+<text x="360.0" y="116.0" text-anchor="middle" font-size="14">Comparator</text>
+<text x="360.0" y="134.0" text-anchor="middle" font-size="14">A &gt; B</text>
+<rect x="300" y="300" width="120" height="70" rx="4" fill="#e6f4ea" stroke="#111" stroke-width="1.6"/>
+<text x="360.0" y="331.0" text-anchor="middle" font-size="14">last_version</text>
+<text x="360.0" y="349.0" text-anchor="middle" font-size="14">[31:0]</text>
+<rect x="520" y="105" width="70" height="60" rx="4" fill="#fff4e5" stroke="#111" stroke-width="1.6"/>
+<text x="555.0" y="140.0" text-anchor="middle" font-size="14">AND</text>
+<rect x="520" y="250" width="70" height="60" rx="4" fill="#fff4e5" stroke="#111" stroke-width="1.6"/>
+<text x="555.0" y="285.0" text-anchor="middle" font-size="14">AND</text>
+<circle cx="515" cy="295" r="5" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="640" y="105" width="70" height="60" rx="4" fill="#e6f4ea" stroke="#111" stroke-width="1.6"/>
+<text x="675.0" y="140.0" text-anchor="middle" font-size="14">FF</text>
+<rect x="640" y="250" width="70" height="60" rx="4" fill="#e6f4ea" stroke="#111" stroke-width="1.6"/>
+<text x="675.0" y="285.0" text-anchor="middle" font-size="14">FF</text>
+<text x="40" y="82" text-anchor="start" font-size="14">version[31:0]</text>
+<text x="40" y="192" text-anchor="start" font-size="14">check</text>
+<text x="40" y="372" text-anchor="start" font-size="14">clk</text>
+<text x="40" y="430" text-anchor="start" font-size="14">por_n</text>
+<text x="860" y="127" text-anchor="end" font-size="14">accept</text>
+<text x="860" y="272" text-anchor="end" font-size="14">replay</text>
+<text x="306" y="95" text-anchor="start" font-size="14">A</text>
+<text x="306" y="150" text-anchor="start" font-size="14">B</text>
+<text x="306" y="325" text-anchor="start" font-size="14">D</text>
+<text x="414" y="340" text-anchor="end" font-size="14">Q</text>
+<text x="366" y="365" text-anchor="start" font-size="14">EN</text>
+<text x="428" y="112" text-anchor="start" font-size="14">newer</text>
+<text x="280" y="222" text-anchor="start" font-size="14">stored value</text>
+<text x="500" y="418" text-anchor="middle" font-size="13">load when newer</text>
+<text x="140" y="385" text-anchor="start" font-size="13">to all three registers</text>
+<text x="140" y="402" text-anchor="start" font-size="13">(synchronous reset)</text>
+</svg>

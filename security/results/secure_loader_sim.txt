@@ -1,0 +1,16 @@
+0xa129ca6149be45e5
+selftest OK
+version 1: tag = 267038859878fe12 -> /home/adarsh_pandey/efpga-github/security/build/tag_v1.hex
+version 2: tag = 657a73d41d6ddf9e -> /home/adarsh_pandey/efpga-github/security/build/tag_v2.hex
+VCD info: dumpfile /home/adarsh_pandey/efpga-github/security/build/secure.vcd opened for output.
+PASS: version field altered -> tag mismatch
+PASS: payload bit flipped -> tag mismatch
+PASS: tag bit flipped -> tag mismatch
+PASS: authentic v1 accepted
+PASS: configured fabric matches reference design
+PASS: replay of v1 rejected
+PASS: authentic v2 (upgrade) accepted
+PASS: configured fabric matches reference design
+PASS: older v1 after v2 rejected
+ALL TESTS PASSED
+/home/adarsh_pandey/efpga-github/tb/secure_loader_tb.v:113: $finish called at 1420825000 (1ps)
