@@ -1,0 +1,8 @@
+VCD info: dumpfile vc.vcd opened for output.
+PASS: version 1  accept=1 replay=0
+PASS: version 2  accept=1 replay=0
+PASS: version 2  accept=0 replay=1
+PASS: version 1  accept=0 replay=1
+PASS: version 5  accept=1 replay=0
+ALL TESTS PASSED
+/home/adarsh_pandey/efpga-github/tb/version_check_tb.v:59: $finish called at 180000 (1ps)

@@ -1,12 +1,14 @@
 # Secure Bitstream Loader
 
+[Back to security overview](../README.md)
+
 Authenticated configuration for a FABulous eFPGA fabric. The loader buffers the whole bitstream, computes a SipHash-2-4 tag with a 128-bit key, and releases data to the fabric only if the tag matches.
 
 **Status:** passes RTL simulation. Not yet synthesized or tested on hardware.
 
 ## Verification waveform
 
-![GTKWave view of the three test cases](secure_loader_waveform.png)
+![GTKWave view of the three test cases](../results/secure_loader_waveform.png)
 
 | Case | Approx. time | Stimulus | Observed |
 |---|---|---|---|
@@ -36,13 +38,12 @@ In `secure_efpga_top`, the fabric's other configuration inputs are tied off (`Rx
 
 | File | Purpose |
 |---|---|
-| `secure_loader.v` | Buffer, SipHash engine and control state machine |
-| `secure_efpga_top.v` | Connects the loader to `eFPGA_top` |
-| `secure_loader_tb.v` | Self-checking testbench |
-| `gen_tag.py` | Reference SipHash-2-4 in Python; creates `tag.hex` |
-| `run_sim.sh` | Self-test, tag generation, compile and simulation |
-| `waves.tcl` | Adds the main signals in GTKWave |
-| `secure_loader_waveform.png` | Simulation result shown above |
+| [secure_loader.v](../rtl/secure_loader.v) | Buffer, SipHash engine and control state machine |
+| [secure_efpga_top.v](../rtl/secure_efpga_top.v) | Connects the loader to `eFPGA_top` |
+| [secure_loader_tb.v](../../tb/secure_loader_tb.v) | Self-checking testbench |
+| [gen_tag.py](../scripts/gen_tag.py) | Reference SipHash-2-4 in Python; creates `tag.hex` |
+| [run_loader.sh](../scripts/run_loader.sh) | Self-test, tag generation, compile and simulation |
+| [waves.tcl](../scripts/waves.tcl) | Adds the main signals in GTKWave |
 
 ## Interface of `secure_loader`
 
@@ -115,9 +116,9 @@ Derived from the state machine. Time assumes the testbench's 100 MHz clock, whic
 
 ## Running the simulation
 
-**Tools:** Ubuntu or WSL, Python 3, Icarus Verilog, GTKWave and FABulous. See [docs/SETUP.md](../docs/SETUP.md).
+**Tools:** Ubuntu or WSL, Python 3, Icarus Verilog, GTKWave and FABulous. See [docs/SETUP.md](../../docs/SETUP.md).
 
-`run_sim.sh` expects the repository at `~/efpga-chiplet`, with the FABulous demo already built so that these exist under `fabric/demo/`:
+`run_loader.sh` looks for the FABulous demo in `~/efpga-chiplet/fabric/demo` (set `DEMO` to use another path). These files must already be built there:
 
 - `Test/build/sequential_16bit_en.hex`
 - `Test/build/fabric_files/*.v`
@@ -126,8 +127,8 @@ Derived from the state machine. Time assumes the testbench's 100 MHz clock, whic
 From the repository root:
 
 ```bash
-./security/run_sim.sh
-gtkwave -S security/waves.tcl security/secure.vcd
+./security/scripts/run_loader.sh
+gtkwave -S security/scripts/waves.tcl security/build/secure.vcd
 ```
 
 The script leaves out the `latchmap` file, which needs a GF180 cell library and is not used in this RTL simulation.
@@ -161,7 +162,7 @@ ALL TESTS PASSED
 
 ## Planned work
 
-1. Version counter covered by the tag, to block replay.
+1. Connect [version_check](version_check.md) and cover the version with the tag.
 2. Key storage outside the source code.
 3. Synchronous SRAM buffer, then synthesis for area and timing.
 4. RISC-V host interface and chiplet link.

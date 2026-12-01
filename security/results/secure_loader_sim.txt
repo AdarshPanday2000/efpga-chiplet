@@ -1,0 +1,9 @@
+0xa129ca6149be45e5
+selftest OK
+tag = 6d0253e58e2c0bf7  -> /home/adarsh_pandey/efpga-github/security/build/tag.hex
+VCD info: dumpfile /home/adarsh_pandey/efpga-github/security/build/secure.vcd opened for output.
+PASS: tampered payload rejected, 0 words reached fabric
+PASS: bad tag rejected, 0 words reached fabric
+PASS: authentic bitstream accepted, 4096 words loaded
+ALL TESTS PASSED
+/home/adarsh_pandey/efpga-github/tb/secure_loader_tb.v:76: $finish called at 637210000 (1ps)
