@@ -196,3 +196,17 @@ No word reaches the fabric before both checks pass.
 
 ### Verification
 Tests in `tb/secure_loader_tb.v`: altered version, flipped payload bit, flipped tag bit, authentic v1, replay of v1, authentic v2 upgrade, and older v1 after v2. Results: `security/results/secure_loader_sim.txt`. Waveform: `security/results/replay_waveform.png`.
+
+## Status output
+
+`status[2:0]` gives one code for the security state. It stays at OK or a failure code until `resetn`.
+
+| Code | Name | Meaning |
+|------|------|---------|
+| 0 | IDLE | Waiting, nothing received |
+| 1 | BUSY | Receiving, checking or loading |
+| 2 | OK | Bitstream accepted and loaded |
+| 3 | TAG FAIL | Authentication failed |
+| 4 | REPLAY FAIL | Tag valid, version same or older |
+
+Mapping to the SoC status register (`efpga_control_regs`): `done` drives `cfg_done`, `reject` drives `cfg_error`. The input side matches `cfg_valid` and `cfg_data` directly: one valid pulse per 32-bit word.
