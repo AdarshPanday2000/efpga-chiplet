@@ -1,0 +1,3 @@
+VCD info: dumpfile chiplet_adapter_tb.vcd opened for output.
+PASS: chiplet_adapter, 80 words, order OK, extra words and reject flagged
+tb/chiplet_adapter_tb.v:112: $finish called at 3165000 (1ps)

@@ -13,4 +13,4 @@ PASS: authentic v2 (upgrade) accepted
 PASS: configured fabric matches reference design
 PASS: older v1 after v2 rejected
 ALL TESTS PASSED
-/home/adarsh_pandey/efpga-github/tb/secure_loader_tb.v:113: $finish called at 1420825000 (1ps)
+/home/adarsh_pandey/efpga-github/tb/secure_loader_tb.v:117: $finish called at 1420825000 (1ps)

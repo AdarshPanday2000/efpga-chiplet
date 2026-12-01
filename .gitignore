@@ -15,15 +15,16 @@ runs/
 *.vvp
 tag.hex
 fabric/demo
-
+fabric/demo/
+*.out
 # Keep verification evidence in documentation
 !docs/**/*.log
 !docs/**/*.vcd
-
 # Compiled simulation executables
 /soc/results/riscv_soc_sim
 /soc/results/soc_memory_tb
 /soc/results/efpga_control_regs_tb
+*.gtkw
 
 # Keep fabric verification logs
 !fabric/results/*.log
