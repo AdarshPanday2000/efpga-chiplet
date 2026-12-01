@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 // One-stage valid/ready register slice. Holds data under backpressure.
 module vr_slice #(parameter W = 32) (
   input  wire         clk,

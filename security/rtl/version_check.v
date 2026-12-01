@@ -1,38 +1,49 @@
-`timescale 1ns / 1ps
-`default_nettype none   // catch misspelled signal names
+`timescale 1ns/1ps
+`default_nettype none
 
-// Replay check: accept a bitstream only if its version
-// is NEWER than the last accepted one.
 module version_check (
-    input  wire        clk,      // clock
-    input  wire        por_n,    // power-on reset (0 = reset)
-    input  wire        check,    // 1 for one cycle: "check this version"
-    input  wire [31:0] version,  // version of the new bitstream
-    output reg         accept,   // pulses 1 if the version is newer
-    output reg         replay    // pulses 1 if it is same or older
+    input  wire        clk,
+    input  wire        por_n,
+    input  wire        resetn,
+    input  wire        check,
+    input  wire [31:0] version,
+    input  wire        commit,
+    input  wire        cancel,
+    output reg         accept,
+    output reg         replay,
+    output reg  [31:0] last_version,
+    output reg         candidate_valid
 );
 
-    // Memory of the last accepted version
-    reg [31:0] last_version;
+    reg [31:0] candidate_version;
 
-    // Everything happens on the rising edge of the clock
     always @(posedge clk) begin
         if (!por_n) begin
-            // Power-on reset: start from version 0
-            last_version <= 32'd0;
-            accept       <= 1'b0;
-            replay       <= 1'b0;
+            last_version    <= 32'd0;
+            candidate_version <= 32'd0;
+            candidate_valid <= 1'b0;
+            accept          <= 1'b0;
+            replay          <= 1'b0;
         end else begin
-            // Outputs are 0 by default, so they last only one cycle
             accept <= 1'b0;
             replay <= 1'b0;
 
-            if (check) begin
-                if (version > last_version) begin
-                    accept       <= 1'b1;     // newer: allow it
-                    last_version <= version;  // remember it
+            // Operational reset/cancel discards only the pending candidate.
+            // Previously committed version remains protected.
+            if (!resetn || cancel) begin
+                candidate_valid <= 1'b0;
+            end else if (commit) begin
+                if (candidate_valid) begin
+                    last_version <= candidate_version;
+                    candidate_valid <= 1'b0;
+                end
+            end else if (check) begin
+                if (!candidate_valid && version > last_version) begin
+                    candidate_version <= version;
+                    candidate_valid <= 1'b1;
+                    accept <= 1'b1;
                 end else begin
-                    replay <= 1'b1;           // same or older: block it
+                    replay <= 1'b1;
                 end
             end
         end
