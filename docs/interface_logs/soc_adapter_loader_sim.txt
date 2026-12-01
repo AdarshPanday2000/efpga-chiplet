@@ -1,0 +1,8 @@
+PASS: tampered payload -> status error, 0 strobes
+PASS: authentic v1 -> status done, 4096 strobes
+PASS: configured fabric matches reference design
+PASS: replay of v1 -> status error
+PASS: authentic v2 -> status done, 4096 strobes
+PASS: configured fabric matches reference design
+PASS: soc_adapter_loader, register block + adapter + real loader + fabric
+tb/soc_adapter_loader_tb.v:144: $finish called at 1153730000 (1ps)
