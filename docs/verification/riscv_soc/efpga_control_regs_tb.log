@@ -1,0 +1,10 @@
+VCD info: dumpfile soc/results/efpga_control_regs.vcd opened for output.
+Starting eFPGA control register tests
+PASS: cfg_start asserted
+PASS: cfg_data=12345678 cfg_valid=1
+PASS: Byte strobe update
+PASS: Register read 10000008 = 00000001
+PASS: Register read 10000008 = 00000002
+PASS: Reset behavior
+CONTROL REGISTER TESTS PASSED: 6
+soc/tb/efpga_control_regs_tb.v:129: $finish called at 146000 (1ps)

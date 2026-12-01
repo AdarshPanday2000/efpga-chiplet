@@ -1,0 +1,119 @@
+[*] GTKWave Analyzer save file
+[dumpfile] "/home/mayank/efpga-chiplet/fabric/results/multi_tile_fabric_waveform.vcd"
+[timestart] 0
+[size] 1920 1080
+[pos] -1 -1
+-Group multi_tile_fabric_tb
+@28
+multi_tile_fabric_tb.cfg_data
+multi_tile_fabric_tb.cfg_tile
+multi_tile_fabric_tb.cfg_we
+multi_tile_fabric_tb.clk
+multi_tile_fabric_tb.expected_t00
+multi_tile_fabric_tb.expected_t01
+multi_tile_fabric_tb.expected_t10
+multi_tile_fabric_tb.expected_t11
+multi_tile_fabric_tb.ext_inputs
+multi_tile_fabric_tb.failed
+multi_tile_fabric_tb.i
+multi_tile_fabric_tb.passed
+multi_tile_fabric_tb.rst
+multi_tile_fabric_tb.tile_outputs
+-Group multi_tile_fabric_tb.configure_tile
+@28
+multi_tile_fabric_tb.configure_tile.address
+multi_tile_fabric_tb.configure_tile.lut_config
+-Group multi_tile_fabric_tb.dut
+@28
+multi_tile_fabric_tb.dut.cfg_data
+multi_tile_fabric_tb.dut.cfg_tile
+multi_tile_fabric_tb.dut.cfg_we
+multi_tile_fabric_tb.dut.clk
+multi_tile_fabric_tb.dut.ext_inputs
+multi_tile_fabric_tb.dut.rst
+multi_tile_fabric_tb.dut.t00_in
+multi_tile_fabric_tb.dut.t01_in
+multi_tile_fabric_tb.dut.t10_in
+multi_tile_fabric_tb.dut.t11_in
+multi_tile_fabric_tb.dut.tile_cfg_we
+multi_tile_fabric_tb.dut.tile_outputs
+-Group multi_tile_fabric_tb.dut.u_tile00
+@28
+multi_tile_fabric_tb.dut.u_tile00.cfg_data
+multi_tile_fabric_tb.dut.u_tile00.cfg_mem
+multi_tile_fabric_tb.dut.u_tile00.cfg_we
+multi_tile_fabric_tb.dut.u_tile00.clk
+multi_tile_fabric_tb.dut.u_tile00.lut_out
+multi_tile_fabric_tb.dut.u_tile00.route_out
+multi_tile_fabric_tb.dut.u_tile00.rst
+multi_tile_fabric_tb.dut.u_tile00.tile_in
+-Group multi_tile_fabric_tb.dut.u_tile00.u_lut
+@28
+multi_tile_fabric_tb.dut.u_tile00.u_lut.cfg
+multi_tile_fabric_tb.dut.u_tile00.u_lut.in
+multi_tile_fabric_tb.dut.u_tile00.u_lut.out
+-Group multi_tile_fabric_tb.dut.u_tile00.u_switch_matrix
+@28
+multi_tile_fabric_tb.dut.u_tile00.u_switch_matrix.cfg
+multi_tile_fabric_tb.dut.u_tile00.u_switch_matrix.in
+multi_tile_fabric_tb.dut.u_tile00.u_switch_matrix.out
+-Group multi_tile_fabric_tb.dut.u_tile01
+@28
+multi_tile_fabric_tb.dut.u_tile01.cfg_data
+multi_tile_fabric_tb.dut.u_tile01.cfg_mem
+multi_tile_fabric_tb.dut.u_tile01.cfg_we
+multi_tile_fabric_tb.dut.u_tile01.clk
+multi_tile_fabric_tb.dut.u_tile01.lut_out
+multi_tile_fabric_tb.dut.u_tile01.route_out
+multi_tile_fabric_tb.dut.u_tile01.rst
+multi_tile_fabric_tb.dut.u_tile01.tile_in
+-Group multi_tile_fabric_tb.dut.u_tile01.u_lut
+@28
+multi_tile_fabric_tb.dut.u_tile01.u_lut.cfg
+multi_tile_fabric_tb.dut.u_tile01.u_lut.in
+multi_tile_fabric_tb.dut.u_tile01.u_lut.out
+-Group multi_tile_fabric_tb.dut.u_tile01.u_switch_matrix
+@28
+multi_tile_fabric_tb.dut.u_tile01.u_switch_matrix.cfg
+multi_tile_fabric_tb.dut.u_tile01.u_switch_matrix.in
+multi_tile_fabric_tb.dut.u_tile01.u_switch_matrix.out
+-Group multi_tile_fabric_tb.dut.u_tile10
+@28
+multi_tile_fabric_tb.dut.u_tile10.cfg_data
+multi_tile_fabric_tb.dut.u_tile10.cfg_mem
+multi_tile_fabric_tb.dut.u_tile10.cfg_we
+multi_tile_fabric_tb.dut.u_tile10.clk
+multi_tile_fabric_tb.dut.u_tile10.lut_out
+multi_tile_fabric_tb.dut.u_tile10.route_out
+multi_tile_fabric_tb.dut.u_tile10.rst
+multi_tile_fabric_tb.dut.u_tile10.tile_in
+-Group multi_tile_fabric_tb.dut.u_tile10.u_lut
+@28
+multi_tile_fabric_tb.dut.u_tile10.u_lut.cfg
+multi_tile_fabric_tb.dut.u_tile10.u_lut.in
+multi_tile_fabric_tb.dut.u_tile10.u_lut.out
+-Group multi_tile_fabric_tb.dut.u_tile10.u_switch_matrix
+@28
+multi_tile_fabric_tb.dut.u_tile10.u_switch_matrix.cfg
+multi_tile_fabric_tb.dut.u_tile10.u_switch_matrix.in
+multi_tile_fabric_tb.dut.u_tile10.u_switch_matrix.out
+-Group multi_tile_fabric_tb.dut.u_tile11
+@28
+multi_tile_fabric_tb.dut.u_tile11.cfg_data
+multi_tile_fabric_tb.dut.u_tile11.cfg_mem
+multi_tile_fabric_tb.dut.u_tile11.cfg_we
+multi_tile_fabric_tb.dut.u_tile11.clk
+multi_tile_fabric_tb.dut.u_tile11.lut_out
+multi_tile_fabric_tb.dut.u_tile11.route_out
+multi_tile_fabric_tb.dut.u_tile11.rst
+multi_tile_fabric_tb.dut.u_tile11.tile_in
+-Group multi_tile_fabric_tb.dut.u_tile11.u_lut
+@28
+multi_tile_fabric_tb.dut.u_tile11.u_lut.cfg
+multi_tile_fabric_tb.dut.u_tile11.u_lut.in
+multi_tile_fabric_tb.dut.u_tile11.u_lut.out
+-Group multi_tile_fabric_tb.dut.u_tile11.u_switch_matrix
+@28
+multi_tile_fabric_tb.dut.u_tile11.u_switch_matrix.cfg
+multi_tile_fabric_tb.dut.u_tile11.u_switch_matrix.in
+multi_tile_fabric_tb.dut.u_tile11.u_switch_matrix.out
