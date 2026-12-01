@@ -1,0 +1,3 @@
+VCD info: dumpfile sync_fifo_tb.vcd opened for output.
+PASS: sync_fifo, 291 transfers, no loss, order OK
+tb/sync_fifo_tb.v:44: $finish called at 6042000 (1ps)
