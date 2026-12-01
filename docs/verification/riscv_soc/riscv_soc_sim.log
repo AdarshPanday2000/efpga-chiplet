@@ -1,0 +1,9 @@
+WARNING: soc/rtl/soc_memory.v:27: $readmemh(soc/programs/efpga_test.hex): Not enough words in the file for the requested range [0:1023].
+VCD info: dumpfile soc/results/riscv_soc.vcd opened for output.
+Starting RISC-V SoC simulation...
+PASS: CFG_START detected at time 175000
+PASS: CFG_DATA = 12345678 at time 285000
+--------------------------------
+ALL RISC-V SoC TESTS PASSED
+--------------------------------
+soc/tb/riscv_soc_tb.v:73: $finish called at 305000 (1ps)

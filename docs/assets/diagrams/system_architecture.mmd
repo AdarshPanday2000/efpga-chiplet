@@ -1,0 +1,13 @@
+flowchart TD
+    A["RISC-V Firmware"] --> B["PicoRV32 CPU"]
+    B --> C["SoC Bus and Address Decoder"]
+    C <--> D["Instruction / Data RAM"]
+    C <--> E["eFPGA Control and Status Registers"]
+    E --> F["Chiplet Interface / Protocol Adapter"]
+    F --> G["Security Subsystem"]
+    G --> H["eFPGA Configuration Interface"]
+    H --> I["Modular eFPGA Fabric"]
+
+    G --- J["Authentication / Integrity"]
+    G --- K["Secure Loader"]
+    G --- L["Additional Security Blocks"]
