@@ -1,0 +1,9 @@
+VCD info: dumpfile soc/results/soc_memory.vcd opened for output.
+Starting memory tests
+PASS: Read address=00000000 data=12345678
+PASS: Read address=00000000 data=123456aa
+PASS: Read address=00000000 data=12bb56aa
+PASS: Read address=00000004 data=deadbeef
+PASS: Invalid address rejected
+MEMORY TESTS PASSED: 5
+soc/tb/soc_memory_tb.v:102: $finish called at 180000 (1ps)
