@@ -15,3 +15,6 @@ runs/
 *.vvp
 tag.hex
 fabric/demo
+fabric/demo/
+*.vcd
+*.out
