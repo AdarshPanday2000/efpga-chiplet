@@ -1,0 +1,15 @@
+VCD info: dumpfile sync_fifo_tb.vcd opened for output.
+PASS: reset initializes FIFO empty
+TEST 2: FIFO full condition
+PASS: FIFO full at 8 entries; wr_ready=0
+TEST 3: FIFO ordering
+PASS: FIFO preserves order during reads
+TEST 4: Simultaneous read/write
+PASS: simultaneous read/write maintains FIFO level
+TEST 5: Remaining data order
+PASS: FIFO drains correctly
+TEST 6: FIFO clear
+PASS: clear empties FIFO
+PASS: FIFO works normally after clear
+ALL SYNC FIFO TESTS PASSED
+tb/sync_fifo_tb.v:195: $finish called at 490000 (1ps)

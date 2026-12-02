@@ -91,12 +91,26 @@ Evidence:
 The interface RTL includes the chiplet adapter, FIFO, and
 valid/ready slice.
 
-Previously performed interface checks:
-- `sync_fifo`: PASS.
-- `vr_slice`: PASS.
+Freshly rerun interface regression using Icarus Verilog:
+
 - FIFO configuration: 32-bit data, 8 entries.
-- Checks covered ordering, overflow, reset-empty behavior,
-  and backpressure.
+- `sync_fifo`: ALL SYNC FIFO TESTS PASSED.
+  - Reset, full condition, FIFO ordering, simultaneous read/write,
+    drain, and clear verified.
+- `vr_slice`: PASS — 231 transfers completed with no data loss.
+- `chiplet_adapter`: PASS — 80 words received successfully.
+  - Slow writes and burst writes with backpressure verified.
+  - Extra words flagged; only the expected 16 words delivered.
+  - Receiver rejection reported correctly.
+  - Restart without global reset verified.
+
+Evidence:
+- `integration/sync_fifo_regression.log`
+- `integration/vr_slice_regression.log`
+- `integration/chiplet_adapter_regression.log`
+
+The adapter test was compiled with both `sync_fifo.v` and
+`chiplet_adapter.v`.
 
 ### 2.6 Physical Design
 
