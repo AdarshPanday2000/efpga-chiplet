@@ -9,144 +9,132 @@ synthesis/resource analysis, and physical-design evaluation.
 
 ### 2.1 RISC-V SoC Verification
 
-- RISC-V SoC simulation: PASS
-- Configuration start signal: observed
-- Configuration data: 0x12345678 observed
-- Memory testbench: 5 checks passed
-- Control-register testbench: 6 checks passed
+- RISC-V SoC simulation: PASS.
+- Configuration start and data signals observed.
+- Memory testbench: 5 checks passed.
+- Control-register testbench: 6 checks passed.
 - No CPU trap observed in the tested firmware flow.
-- Non-fatal warning: firmware hex file contains fewer words than
-  the allocated memory range.
+- Non-fatal warning: firmware HEX contains fewer words than the
+  allocated 1024-word memory range.
 
-### 2.2 Security Verification
+### 2.2 SoC-to-Fabric Integration
 
-- Version-check simulation: PASS
-- Version 1 accepted.
-- Version 2 accepted.
-- Duplicate version 2 rejected as replay.
-- Older version 1 rejected.
-- Version 5 accepted.
-- Secure-loader full integration test was not independently rerun
-  because generated FABulous fabric dependencies are unavailable.
+The `efpga_chiplet_top_tb` testbench verified:
 
-### 2.3 Chiplet Interface Verification
+`riscv_soc_top` -> `soc_fabric_adapter` -> `multi_tile_fabric`
 
-The interface RTL and testbenches were inspected from
-`origin/feature/chiplet-interface`, without merging that branch.
+Results:
+- Configuration transaction completed.
+- Tile 10 received `24'h345678`.
+- Tiles 00, 01, and 11 remained unconfigured.
+- CPU did not enter trap state.
+- 3 checks passed, 0 failed.
 
-- `sync_fifo`: PASS
-- `vr_slice`: PASS
+Evidence:
+- `integration/efpga_chiplet_top_simulation.log`
+- `integration/efpga_chiplet_top.vcd`
+- `images/soc_fabric_integration_waveform.png`
+
+### 2.3 RISC-V to Secure eFPGA End-to-End Verification
+
+Fresh Icarus Verilog simulation of
+`tb/riscv_secure_efpga_top_tb.v`.
+
+Verified path:
+
+`PicoRV32 -> SoC configuration -> secure loader -> eFPGA fabric`
+
+Results:
+- CPU completed secure configuration.
+- All four tile configuration memories matched expected values.
+- T00 = `e4aaaa`
+- T01 = `e45555`
+- T10 = `e4aaaa`
+- T11 = `e46666`
+- CPU trap = 0.
+- `cfg_done` = 1.
+- `cfg_error` = 0.
+- Simulation reported `ALL TESTS PASSED`.
+- Completion reported at 140 CPU cycles.
+
+A non-fatal `$readmemh` warning reported that the firmware
+HEX contains fewer words than the allocated memory range.
+
+Evidence:
+- `integration/riscv_secure_efpga_simulation.log`
+
+### 2.4 Secure Fabric Authentication and Replay Verification
+
+Fresh simulation of `tb/secure_fabric_integration_tb.v`.
+
+Generated packet fixtures using:
+- `security/scripts/gen_tile_packet.py`
+- `security/scripts/gen_tag.py`
+
+The SipHash implementation self-test passed.
+
+Verified:
+1. Authenticated version 1 accepted; exactly four tile writes.
+2. Replay of version 1 rejected; no fabric writes.
+3. Authenticated malformed version 2 rejected; no fabric writes.
+4. Valid version 2 accepted after malformed-packet cancellation.
+5. All four tile configuration memories matched expected values
+   after each applicable stage.
+
+Result: `SECURE FABRIC INTEGRATION: ALL TESTS PASSED`.
+
+Evidence:
+- `integration/secure_fabric_integration_simulation.log`
+
+### 2.5 Chiplet Interface Verification
+
+The interface RTL includes the chiplet adapter, FIFO, and
+valid/ready slice.
+
+Previously performed interface checks:
+- `sync_fifo`: PASS.
+- `vr_slice`: PASS.
 - FIFO configuration: 32-bit data, 8 entries.
-- FIFO test checks ordering, overflow, and reset-empty behavior.
-- VR slice test checks ordering under random backpressure.
-- Both modules use active-low asynchronous reset.
+- Checks covered ordering, overflow, reset-empty behavior,
+  and backpressure.
 
-### 2.4 Physical Design
+### 2.6 Physical Design
 
-Existing SKY130 HDLL mapped synthesis work is maintained separately
-under `fabric/physical_design/`.
-
-Mapped synthesis results are not equivalent to placement, routing,
-clock-tree synthesis, or signoff timing results.
-
-**SKY130 mapped-area and ABC timing graphs**
+SKY130 HDLL mapped synthesis and constrained ABC timing analysis
+are documented separately under `fabric/physical_design/`.
 
 ![SKY130 mapped area comparison](../../fabric/physical_design/images/sky130_mapped_area.png)
 
 ![ABC estimated combinational path delays](../../fabric/physical_design/images/abc_estimated_timing.png)
 
-*Area values are synthesis-level mapped estimates. ABC delays are
-pre-layout estimates, not routed or signoff timing.*
+Mapped area is a synthesis-level estimate. ABC delay is a
+pre-layout estimate, not routed or signoff timing.
 
-### 2.5 SoC-to-Fabric End-to-End Integration
+Placement, routing, clock-tree synthesis, and signoff timing
+are not claimed.
 
-The `efpga_chiplet_top_tb` testbench was compiled and simulated
-successfully using Icarus Verilog.
+## 3. Combined Register-Level Test Limitation
 
-Verified path:
+`tb/soc_adapter_loader_tb.v` provides a combined register-block,
+adapter, secure-loader, and fabric test.
 
-`riscv_soc_top` → `soc_fabric_adapter` → `multi_tile_fabric`
+A fresh independent rerun is currently blocked because the
+referenced `sequential_16bit_en` module is not present in the
+checked-out Verilog sources. The historical log under
+`docs/interface_logs/` is not presented as a fresh run.
 
-Results:
-- Configuration transaction completed successfully.
-- Tile 10 received configuration word `24'h345678`.
-- Tiles 00, 01, and 11 remained unconfigured.
-- RISC-V CPU did not enter trap state.
-- End-to-end checks: 3 passed, 0 failed.
+The PicoRV32-based end-to-end secure configuration test described
+in Section 2.3 was compiled and run successfully independently.
 
-Evidence:
-- `integration/efpga_chiplet_top_simulation.log`
-- `integration/efpga_chiplet_top.vcd`
+## 4. Verification Scope and Limitations
 
-**SoC-to-Fabric integration waveform**
+The fresh tests establish the behavior exercised by their
+respective testbenches. They do not establish:
+- Full hardware-board validation or silicon operation.
+- Physical placement, routing, or signoff timing closure.
+- Exhaustive coverage of all possible bitstreams and configurations.
+- A fresh passing run of the separate register-level combined test
+  whose generated reference-fabric dependency is unavailable.
 
-![SoC-to-Fabric configuration transaction waveform](images/soc_fabric_integration_waveform.png)
-
-*The waveform shows the configuration request, adapter/fabric write,
-target tile configuration, completion, error status, and CPU trap signal.*
-
-This verifies the SoC-to-fabric configuration path. It does not
-verify the separate authenticated secure-loader-to-fabric path.
-
-## 3. Interface Integration Analysis
-
-The current SoC exposes:
-- `cfg_start`
-- `cfg_data[31:0]`
-- `cfg_valid`
-- `cfg_done`
-- `cfg_error`
-
-The secure loader expects:
-- `in_strobe`
-- `in_data[31:0]`
-- An authenticated stream containing 4096 payload words
-  and 2 tag words (4098 words total).
-- Version-check acceptance/replay handshake.
-
-The interface FIFO and register slice use valid/ready handshakes.
-The SoC-to-fabric path has a separate `soc_fabric_adapter` and has
-passed its end-to-end simulation.
-
-The authenticated secure-loader path is not yet connected to this
-SoC configuration path. Its transfer protocol and handshake still
-need to be defined.
-
-The configurable tile accepts a 24-bit configuration word, while
-the secure loader provides 32-bit words. The mapping for the
-authenticated bitstream path remains to be defined.
-
-## 4. Remaining Secure-Loader Integration Work
-
-1. The generated FABulous fabric dependencies required by the
-   authenticated secure-loader integration test are not currently
-   available in the inspected workspace.
-2. The authenticated bitstream format and its mapping to 24-bit
-   tile configuration words still need to be confirmed.
-3. The SoC-to-secure-loader transfer protocol and handshake
-   semantics still need to be defined.
-4. The separate authenticated secure-loader-to-fabric integration
-   test remains pending. The SoC-to-fabric integration test has passed.
-
-## 5. Next Milestones
-
-1. Obtain or generate the FABulous dependencies needed by the
-   authenticated secure-loader integration test.
-2. Confirm the authenticated bitstream format with the team.
-3. Define the SoC-to-secure-loader protocol and handshake.
-4. Define the 32-bit stream to 24-bit tile configuration mapping.
-5. Build and run the authenticated secure-loader integration testbench.
-6. Run the available system-level regression.
-7. Extend synthesis, timing, and physical-design analysis where tools
-   and design dependencies are available.
-
-## 6. Verification Scope and Limitations
-
-PASS results in this report apply only to the specific tests listed.
-The SoC-to-fabric path through `soc_fabric_adapter` and the 2x2 fabric
-has passed its end-to-end simulation. This does not establish that the
-separate authenticated secure-loader, version-check, chiplet transport,
-SoC, and fabric path has been integrated and verified together.
-
-The chiplet-interface branch was inspected and its simulations were
-run using temporary copies. It has not been merged into this branch.
+The firmware HEX short-file warning remains non-fatal and should
+be resolved or explicitly accounted for in a future cleanup.

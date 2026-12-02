@@ -1,0 +1,13 @@
+
+===== SECURE FABRIC INTEGRATION TEST =====
+PASS: authenticated v1 released exactly four writes
+PASS: all four tile configuration memories match
+PASS: replay rejected; no fabric writes
+PASS: all four tile configuration memories match
+PASS: malformed authenticated packet rejected; no writes
+PASS: all four tile configuration memories match
+PASS: valid v2 accepted after malformed packet cancellation
+PASS: all four tile configuration memories match
+
+SECURE FABRIC INTEGRATION: ALL TESTS PASSED
+tb/secure_fabric_integration_tb.v:185: $finish called at 2135000 (1ps)

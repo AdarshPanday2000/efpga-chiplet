@@ -76,14 +76,16 @@ Evidence:
 
 ## Current Implementation Boundary
 
-The RISC-V SoC, four-tile fabric and SoC-to-fabric configuration path
-have RTL simulation evidence.
+The RISC-V SoC, four-tile fabric, SoC-to-fabric configuration path,
+and secure configuration flow have RTL simulation evidence.
 
-The following require separate review or additional verification:
-- Security subsystem integration into the complete configuration path.
-- Authentication and integrity verification at system level.
-- Full configuration coverage across all possible tile configurations.
-- Physical design and timing closure.
+System-level regression has verified authenticated configuration,
+replay rejection, malformed-packet rejection, and successful
+RISC-V-to-secure-fabric configuration.
+
+The following remain outside the verified scope:
+- Exhaustive coverage of all possible tile configurations.
+- Physical implementation and routed timing closure.
 - Hardware-board validation.
 
 ## Project Scope
@@ -91,3 +93,38 @@ The following require separate review or additional verification:
 This is an RTL-based eFPGA chiplet prototype.
 Successful RTL simulation does not establish physical chiplet
 implementation, silicon fabrication or hardware validation.
+
+## Latest System Integration and Security Regression
+
+Freshly compiled and simulated using Icarus Verilog:
+
+### RISC-V secure eFPGA end-to-end
+- Testbench: tb/riscv_secure_efpga_top_tb.v
+- CPU completed secure configuration.
+- All four tile configuration memories matched expected values.
+- CPU_trap=0, cfg_done=1, cfg_error=0.
+- Completion: 140 CPU cycles.
+- Result: ALL TESTS PASSED.
+- Evidence: docs/member5/integration/riscv_secure_efpga_simulation.log
+
+### Secure fabric authentication regression
+- Testbench: tb/secure_fabric_integration_tb.v
+- Authenticated v1 accepted with exactly four writes.
+- Replay rejected without writes.
+- Authenticated malformed v2 rejected without writes.
+- Valid v2 accepted after malformed packet cancellation.
+- All four tile memories matched expected values.
+- SipHash generator self-test passed.
+- Result: ALL TESTS PASSED.
+- Evidence: docs/member5/integration/secure_fabric_integration_simulation.log
+
+### Remaining verification limitation
+The separate tb/soc_adapter_loader_tb.v combined register-level
+test could not be freshly rerun because its referenced
+sequential_16bit_en module is absent from the checked-out Verilog
+sources. Its historical simulation log is not treated as fresh
+verification evidence.
+
+The RISC-V secure eFPGA end-to-end test above was independently
+compiled and passed. RTL simulation does not establish physical
+implementation, routed timing closure, or hardware-board validation.
