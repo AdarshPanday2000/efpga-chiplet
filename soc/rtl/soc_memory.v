@@ -24,7 +24,7 @@ module soc_memory #(
             mem[i] = 32'h00000013; // RISC-V NOP
 
         if (INIT_FILE != "")
-            $readmemh(INIT_FILE, mem, 0, 6);
+            $readmemh(INIT_FILE, mem);
     end
 
     assign mem_ready = mem_valid && addr_valid;

@@ -1,30 +1,46 @@
-
 # Modular eFPGA Fabric
 
 ## 1. Overview
 
-This module implements a modular LUT-based eFPGA fabric prototype using Verilog HDL.
+This module implements a modular LUT-based eFPGA fabric prototype
+using Verilog HDL.
 
-The design demonstrates configurable logic, programmable switching resources and multi-tile connectivity.
+The design demonstrates configurable logic, programmable
+switching resources, independent tile configuration and
+four-tile feed-forward connectivity.
 
 ## 2. Fabric Architecture
 
-The fabric consists of the following components:
+The fabric contains four configurable tiles arranged logically
+as a 2x2 structure:
 
-1. LUT4 configurable logic block
-2. Configurable LUT-based tile
-3. Programmable 4-input switch matrix
-4. Multi-tile fabric interconnection
+- T00
+- T01
+- T10
+- T11
+
+Each tile contains:
+1. LUT4 configurable logic.
+2. A programmable 4-input switch matrix.
+3. A 24-bit configuration memory.
+
+Main RTL:
+- rtl/lut4.v
+- rtl/lut4_tile.v
+- rtl/configurable_tile.v
+- rtl/switch_matrix.v
+- rtl/multi_tile_fabric.v
 
 ## 3. LUT4 Configurable Logic
 
-- 4-bit input
-- 16-bit configuration truth table
-- 16-bit synchronous configuration register
-- Configuration write enable
-- Programmable Boolean output
+Features:
+- 4-bit input.
+- 16-bit configuration truth table.
+- Synchronous configuration register.
+- Configuration write enable.
+- Programmable Boolean output.
 
-Supported demonstration functions:
+Demonstration functions:
 - AND
 - OR
 - XOR
@@ -36,22 +52,34 @@ RTL:
 
 ## 4. Configurable Tile
 
-The configurable tile integrates LUT-based programmable logic and associated configuration functionality.
+Each configurable tile integrates:
+- 8-bit switch-matrix configuration.
+- 16-bit LUT truth-table configuration.
+- 24-bit configuration memory.
+
+Configuration payload:
+
+| Bits | Description |
+|---|---|
+| [23:16] | Switch matrix configuration |
+| [15:0] | LUT truth table |
 
 Verification:
-- Testbench: tb/lut4_tile_tb.v
-- Total tests: 64
-- Passed: 64
+- Configurable tile testbench: tb/configurable_tile_tb.v
+- Reported tests: 4160
+- Passed: 4160
 - Failed: 0
 
 ## 5. Programmable Switch Matrix
 
 Architecture:
-- 4 input signals
-- 4 independently configurable outputs
-- 8 configuration bits
-- Four 4:1 multiplexers
-- Each output selects one of four inputs
+- 4 input signals.
+- 4 independently configurable outputs.
+- 8 configuration bits.
+- Four 4:1 multiplexers.
+- Each output selects one of four inputs.
+
+Each output uses a 2-bit selection field.
 
 Verification:
 - Testbench: tb/switch_matrix_tb.v
@@ -66,38 +94,54 @@ Synthesis:
 
 ## 6. Multi-Tile Fabric
 
-The multi-tile fabric demonstrates connectivity between multiple configurable logic tiles.
+The multi-tile fabric instantiates four configurable tiles.
 
-The architecture is intended to support modular expansion through inter-tile signal connections.
+The current inter-tile connectivity is fixed and feed-forward;
+it is not a fully programmable inter-tile crossbar.
+
+Input connections:
+
+- T00 receives ext_inputs[3:0].
+- T01 receives ext_inputs[6:4] and T00 output.
+- T10 receives ext_inputs[9:7] and T00 output.
+- T11 receives ext_inputs[11:10], T10 output and T01 output.
+
+Each tile has an independently decoded configuration write enable.
 
 Verification:
 - Testbench: tb/multi_tile_fabric_tb.v
-- Simulation waveform: results/multi_tile_fabric_waveform.png
-- Simulation log: results/multi_tile_fabric_simulation.log
+- All four tiles configured successfully.
+- 4096 external input combinations tested under one selected
+  configuration of the four tiles.
+- Passed: 4096
+- Failed: 0
 
-Detailed test counts and functionality should be taken from the simulation log.
+Evidence:
+- results/multi_tile_fabric_simulation.log
+- results/multi_tile_fabric_waveform.vcd
+- results/multi_tile_fabric_waveform.png
 
-## 7. Simulation Tools
+## 7. Tile Configuration Isolation
 
-- Verilog HDL
-- Icarus Verilog
-- GTKWave
-- Yosys
+The isolation test checks that writing the configuration memory
+of one tile does not overwrite the configuration memories
+of the other tiles.
 
-## 8. Project Scope and Limitations
+Results:
+- Total checks: 16
+- Passed: 16
+- Failed: 0
 
-This project is an RTL-based eFPGA fabric prototype.
+Evidence:
+- tb/tile_isolation_tb.v
+- results/tile_isolation_simulation.log
+- results/tile_isolation_waveform.vcd
+- results/tile_isolation_waveform.png
 
-The implementation demonstrates configurable LUT logic, programmable switching and multi-tile connectivity.
+This test verifies configuration memory isolation; it does not
+by itself establish exhaustive functional output isolation.
 
-It is not yet a complete FABulous-generated FPGA implementation.
-
-Physical implementation, silicon fabrication and hardware-board validation have not been demonstrated.
-
-
-## 9. Verification Summary
-
-All five fabric verification testbenches completed successfully.
+## 8. Verification Summary
 
 | Module | Total Tests | Passed | Failed |
 |---|---:|---:|---:|
@@ -108,23 +152,29 @@ All five fabric verification testbenches completed successfully.
 | Multi-Tile Fabric | 4096 | 4096 | 0 |
 | **Total** | **12480** | **12480** | **0** |
 
-All reported simulations completed with zero failures.
+The tile-isolation test has an additional 16 checks and is
+reported separately.
 
-### Simulation Logs
+The 4096 multi-tile tests cover external input combinations
+under one selected configuration. They do not cover every
+possible combination of tile configurations.
 
-- results/simulation.log
-- results/tile_simulation.log
-- results/configurable_tile_simulation.log
-- results/switch_matrix_simulation.log
-- results/multi_tile_fabric_simulation.log
+## 9. Simulation Tools
 
-### Verification Scope
+- Verilog HDL
+- Icarus Verilog
+- GTKWave
+- Yosys
 
-The testbenches verify LUT functionality, tile configuration,
-programmable input selection, and the implemented four-tile
-feed-forward connectivity.
+## 10. Project Scope and Limitations
 
-The multi-tile testbench verifies 4096 external input vectors
-under one selected configuration of the four tiles. It does not
-represent exhaustive testing of all possible multi-tile
-configuration combinations.
+This project is an RTL-based eFPGA fabric prototype.
+
+The implementation demonstrates configurable LUT logic,
+programmable intra-tile switching, independent tile configuration
+and fixed feed-forward multi-tile connectivity.
+
+It is not a complete FABulous-generated FPGA implementation.
+
+Physical implementation, timing closure, silicon fabrication
+and hardware-board validation have not been demonstrated.
