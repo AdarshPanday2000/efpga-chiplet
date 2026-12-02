@@ -1,0 +1,11 @@
+WARNING: soc/rtl/soc_memory.v:27: $readmemh(soc/programs/efpga_test.hex): Not enough words in the file for the requested range [0:1023].
+--------------------------------------------
+ RISC-V TO SECURE eFPGA END-TO-END TEST
+--------------------------------------------
+INFO: CPU released from reset.
+PASS: CPU completed secure configuration.
+PASS: All four tile memories match.
+T00=e4aaaa T01=e45555 T10=e4aaaa T11=e46666
+END-TO-END TEST: ALL TESTS PASSED
+Cycles=140 CPU_trap=0 cfg_done=1 cfg_error=0
+tb/riscv_secure_efpga_top_tb.v:114: $finish called at 1447000 (1ps)

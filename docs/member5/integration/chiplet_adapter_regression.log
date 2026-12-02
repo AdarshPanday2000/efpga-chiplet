@@ -1,0 +1,28 @@
+VCD info: dumpfile chiplet_adapter_tb.vcd opened for output.
+
+TEST A: slow writes
+PASS: A: packet completed
+PASS: A: no error
+PASS: A: all 16 words delivered
+
+TEST B: burst writes with backpressure
+PASS: B: packet completed
+PASS: B: no error
+PASS: B: all 16 words delivered in order
+
+TEST C: extra words
+PASS: C: original packet completed
+PASS: C: extra words flagged
+PASS: C: only 16 words reached receiver
+
+TEST D: receiver rejection
+PASS: D: rejection reported as error
+PASS: D: rejected packet not done
+
+TEST E: restart without global reset
+PASS: E: packet_start clears previous status
+PASS: E: new packet succeeds
+PASS: E: all words delivered after restart
+
+PASS: chiplet_adapter handshake tests; total received=80
+tb/chiplet_adapter_tb.v:213: $finish called at 2286000 (1ps)

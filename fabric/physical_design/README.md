@@ -38,6 +38,22 @@ Waveform files:
 
 Waveforms can be inspected using GTKWave.
 
+### Functional simulation waveforms
+
+**LUT4 exhaustive functional test**
+
+![LUT4 functional verification waveform](../../docs/member5/images/lut4_functional_waveform.png)
+
+*Input combinations and configuration data are compared against the
+expected output and DUT output during the 64 functional checks.*
+
+**LUT4 Tile configuration and functional test**
+
+![LUT4 Tile configuration waveform](../../docs/member5/images/lut4_tile_waveform.png)
+
+*The waveform shows clock, reset, configuration write enable,
+configuration data, LUT input, and LUT output.*
+
 ## 4. Generic synthesis
 
 Generic synthesis was performed using Yosys 0.52.
@@ -63,7 +79,7 @@ Technology mapping used the SKY130A PDK and the following Liberty file:
 
 Library corner:
 - Process: Typical (TT)
-- Temperature: 0.25 °C
+- Temperature: 25 °C
 - Supply voltage: 1.8 V
 - Library variant: SKY130 HDLL
 
@@ -88,6 +104,13 @@ The final mapped hierarchy contains:
 
 The complete hierarchy total includes the LUT4 child module and
 the LUT4 Tile top module, with the child-module instance counted once.
+
+**SKY130 mapped-area comparison**
+
+![SKY130 mapped area comparison](images/sky130_mapped_area.png)
+
+*Unconstrained Liberty-based mapped cell-area totals for the standalone
+LUT4 and complete LUT4 Tile hierarchy.*
 
 The 16 configuration-memory flip-flops were mapped to:
 
@@ -115,6 +138,51 @@ The mapped LUT4 Tile netlist was checked for generic Yosys cell names.
 No generic `$_...` cells or unmapped-cell markers were found.
 
 The mapped netlist contains SKY130 HDLL standard-cell instances.
+
+### 5.5 Constrained ABC timing estimates
+
+Additional technology-mapping runs were performed using ABC input-driver
+and output-load constraints:
+
+- Input driver: `sky130_fd_sc_hdll__buf_1`
+- Output load: 10 (ABC constraint setting)
+- Wire-load model: none
+
+| Design / path | Start point | End point | ABC delay |
+|---|---|---|---:|
+| Standalone LUT4 data path | `in[2]` | `out` | 899.28 ps |
+| LUT4 Tile LUT data path | `in[2]` | `out` | 869.87 ps |
+| LUT4 Tile configuration/control path | `cfg_we` | Internal mux output | 642.32 ps |
+
+Constrained mapping area results:
+
+| Design | Mapped cells / gates | Liberty-based area |
+|---|---:|---:|
+| Standalone LUT4 ABC mapping | 18 gates | 183.9264 µm² |
+| LUT4 Tile complete hierarchy | 71 cells | 933.3952 µm² |
+
+The LUT4 Tile control-path result ends at an internal mux signal.
+It is not a complete register-to-output timing measurement. The ABC
+delay values are pre-layout mapping estimates under the stated
+constraints. They are not static timing analysis (STA), routed timing,
+or signoff timing results.
+
+**ABC estimated path-delay comparison**
+
+![ABC estimated combinational path delays](images/abc_estimated_timing.png)
+
+*Pre-layout ABC delay estimates. The configuration/control path ends
+at an internal mux output and is not a full register-to-register STA result.*
+
+The constrained mapping runs select a different cell implementation
+from the original unconstrained mapping. Therefore, their area values
+are reported separately and do not replace the original baseline.
+
+Reproducibility files:
+- `results/lut4_sky130_constrained_timing.log`
+- `results/lut4_sky130_timing.constr`
+- `results/lut4_tile_sky130_constrained_timing.log`
+- `results/lut4_tile_sky130_timing.constr`
 
 ## 6. Results interpretation
 
@@ -149,7 +217,7 @@ Therefore, this work does not claim:
 - Static timing analysis (STA).
 - Power characterization.
 
-No physical power or timing values are claimed.
+No physical power values, post-layout timing values, or signoff STA results are claimed. The ABC estimates in Section 5.5 are pre-layout technology-mapping estimates only.
 
 ## 8. Tools and environment
 
@@ -160,7 +228,7 @@ No physical power or timing values are claimed.
 | Yosys | 0.52 |
 | PDK | SKY130A |
 | Standard-cell library | SKY130 HDLL |
-| Liberty corner | TT, 0.25 °C, 1.8 V |
+| Liberty corner | TT, 25 °C, 1.8 V |
 
 ## 9. Reproducibility files
 
@@ -169,6 +237,7 @@ The `results/` directory contains:
 - Generic synthesis netlists and logs.
 - SKY130 mapped netlists and logs.
 - SKY130 Liberty import check log.
+- Constrained ABC timing logs and their driver/load constraint files.
 
 Important files:
 
