@@ -103,14 +103,20 @@ Freshly rerun interface regression using Icarus Verilog:
   - Extra words flagged; only the expected 16 words delivered.
   - Receiver rejection reported correctly.
   - Restart without global reset verified.
+- `soc_fabric_adapter`: PASS — all 6 checks passed.
+  - Configuration accepted for destination tiles 0, 1, 2, and 3.
+  - Reserved-bit violations rejected.
+  - Data without `cfg_start` rejected.
 
 Evidence:
 - `integration/sync_fifo_regression.log`
 - `integration/vr_slice_regression.log`
 - `integration/chiplet_adapter_regression.log`
+- `integration/soc_fabric_adapter_regression.log`
 
-The adapter test was compiled with both `sync_fifo.v` and
-`chiplet_adapter.v`.
+The SoC fabric adapter test was compiled independently with
+`soc_fabric_adapter.v`. The chiplet adapter test was compiled with
+both `sync_fifo.v` and `chiplet_adapter.v`.
 
 ### 2.6 Physical Design
 
